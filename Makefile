@@ -55,7 +55,7 @@ COMMON_DEFS = -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP -DGPU_UNAI -DSPU_PCSXREARME
               -DINLINE="static __inline__" -Dasm="__asm__ __volatile__"
 
 CFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing $(COMMON_DEFS) -std=gnu99 -Wno-implicit-function-declaration -Wno-int-conversion
-CXXFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing $(COMMON_DEFS) -fno-exceptions -fno-rtti
+CXXFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing $(COMMON_DEFS) -fno-exceptions -fno-rtti -fpermissive
 ASFLAGS = $(CFLAGS)
 
 LIBDIR =
