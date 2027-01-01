@@ -100,3 +100,20 @@ void trophies_session_start(int game, const uint8_t* wram, size_t wram_size, con
 }
 
 void trophies_frame(void) {}
+
+void trophies_unlock(int game, int idx) {
+    if (game < 0 || game >= TROPHY_GAMES || idx < 0 || idx >= RE_TROPHY_COUNTS[game]) return;
+    if (stamps[game][idx].unlocked) return;
+    ScePspDateTime tm;
+    if (sceRtcGetCurrentClockLocalTime(&tm) >= 0) {
+        stamps[game][idx].year   = tm.year;
+        stamps[game][idx].month  = tm.month;
+        stamps[game][idx].day    = tm.day;
+        stamps[game][idx].hour   = tm.hour;
+        stamps[game][idx].minute = tm.minute;
+        stamps[game][idx].second = tm.second;
+    }
+    stamps[game][idx].unlocked = 1;
+    SceUID fd = sceIoOpen("trophies.dat", PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
+    if (fd >= 0) { sceIoWrite(fd, stamps, sizeof(stamps)); sceIoClose(fd); }
+}

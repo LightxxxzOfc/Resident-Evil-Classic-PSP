@@ -8,6 +8,7 @@
 #include "hal_input.h"
 #include "menu_bgm.h"
 #include "pops_launcher.h"
+#include "platform_detect.h"
 #include "trophies.h"
 
 PSP_MODULE_INFO("ResidentEvilCol", 0, 1, 0);
@@ -19,6 +20,7 @@ static volatile int running = 1;
 enum {
     SCREEN_WARNING = 0,
     SCREEN_DISCLAIMER,
+    SCREEN_DETECT,
     SCREEN_TITLE,
     SCREEN_MENU,
     SCREEN_TROPHIES,
@@ -89,8 +91,22 @@ int main(int argc, char *argv[]) {
             hal_video_render_fan_disclaimer(alpha);
             sceDisplayWaitVblankStart();
             if (++state_timer >= 330 || (pressed & (GBA_KEY_A | GBA_KEY_START))) {
+                screen_state = SCREEN_DETECT;
+                state_timer = 0;
+            }
+        } else if (screen_state == SCREEN_DETECT) {
+            if (state_timer == 10) platform_detect_run(0);
+            else if (state_timer == 30) platform_detect_run(1);
+            else if (state_timer == 50) platform_detect_run(2);
+            int pct = (state_timer * 100) / 90;
+            if (pct > 100) pct = 100;
+            const char* m_lbl = (state_timer >= 50) ? platform_mode_label() : "Analisando drivers do sistema...";
+            const char* e_lbl = (state_timer >= 50) ? platform_engine_label() : "Alocando memoria exclusiva...";
+            hal_video_render_detect(pct, m_lbl, e_lbl);
+            sceDisplayWaitVblankStart();
+            if (++state_timer >= 95) {
                 screen_state = SCREEN_TITLE;
-                menu_bgm_set_game(0); /* Inicia Save Room com fade-in */
+                menu_bgm_set_game(0);
                 title_t0 = sceKernelGetSystemTimeWide();
             }
         } else if (screen_state == SCREEN_TITLE) {

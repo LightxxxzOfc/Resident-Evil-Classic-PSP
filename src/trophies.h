@@ -22,5 +22,6 @@ const TrophyStamp* trophies_stamp(int game, int idx);
 void trophies_session_start(int game, const uint8_t* wram, size_t wram_size,
                             const uint8_t* rom, size_t rom_size);
 void trophies_frame(void);
+void trophies_unlock(int game, int idx);
 
 #endif

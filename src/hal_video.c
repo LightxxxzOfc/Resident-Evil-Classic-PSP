@@ -521,3 +521,32 @@ sceGuFinish();
 sceGuSync(0, 0);
 sceGuSwapBuffers();
 }
+
+void hal_video_render_detect(int progress, const char* mode_lbl, const char* eng_lbl) {
+    sceGuStart(GU_DIRECT, gu_list);
+    sceGuClearColor(0xFF0A0608);
+    sceGuClear(GU_COLOR_BUFFER_BIT);
+    sceGuDisable(GU_ALPHA_TEST);
+    sceGuDisable(GU_BLEND);
+
+    gu_draw_rect(60, 82, 360, 108, 0xFF161012);
+    gu_draw_rect(60, 82, 360, 2, 0xFF3333DD);
+    gu_draw_rect(60, 188, 360, 2, 0xFF3333DD);
+
+    gu_draw_text_centered(94, "VERIFICANDO AMBIENTE DE HARDWARE...", 0xFFFFFFFF, 1, 1);
+
+    gu_draw_rect(85, 114, 310, 12, 0xFF0A0608);
+    int w = (progress < 0) ? 0 : ((progress > 100) ? 306 : (306 * progress) / 100);
+    if (w > 0) gu_draw_rect(87, 116, w, 8, 0xFF3333EE);
+
+    if (mode_lbl && mode_lbl[0]) {
+        gu_draw_text_centered(138, mode_lbl, 0xFF33D7FF, 1, 1);
+    }
+    if (eng_lbl && eng_lbl[0]) {
+        gu_draw_text_centered(156, eng_lbl, 0xFF66CC66, 1, 1);
+    }
+
+    sceGuFinish();
+    sceGuSync(0, 0);
+    sceGuSwapBuffers();
+}

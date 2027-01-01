@@ -1,4 +1,6 @@
 #include "pops_launcher.h"
+#include "platform_detect.h"
+#include "psx_runner.h"
 #include "menu_bgm.h"
 #include "hal_video.h"
 #include <pspkernel.h>
@@ -20,6 +22,7 @@ struct SceKernelLoadExecVSHParam {
 };
 
 int vshKernelLoadExecVSHMs2(const char *file, struct SceKernelLoadExecVSHParam *param);
+int sctrlKernelLoadExecVSHWithApitype(int apitype, const char *file, struct SceKernelLoadExecVSHParam *param);
 
 static const char* REL_PATHS[4] = {
     "games/RE1/EBOOT.PBP",
@@ -31,6 +34,12 @@ static const char* REL_PATHS[4] = {
 int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     if (game_slot < 0 || game_slot > 3) return -1;
 
+    /* Ambiente PPSSPP: roda PCSX4ALL + gpu_unai sem carregar POPS */
+    if (platform_get_mode() == HW_MODE_PPSSPP) {
+        return psx_runner_start(game_slot, status_msg, msg_size);
+    }
+
+    /* Ambiente PSP Fisico: roda Sony POPS oficial sem alocar PCSX4ALL */
     char cwd[192] = {0};
     if (!getcwd(cwd, sizeof(cwd))) strcpy(cwd, "ms0:/PSP/GAME/ResidentEvilCollection");
 
@@ -42,21 +51,14 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
 
     char full_path[256] = {0};
     int found = 0;
-
     for (int i = 0; i < 3; i++) {
         snprintf(full_path, sizeof(full_path), "%s/%s", roots[i], REL_PATHS[game_slot]);
         SceUID fd = sceIoOpen(full_path, PSP_O_RDONLY, 0777);
-        if (fd >= 0) {
-            sceIoClose(fd);
-            found = 1;
-            break;
-        }
+        if (fd >= 0) { sceIoClose(fd); found = 1; break; }
     }
 
     if (!found) {
-        if (status_msg && msg_size > 0) {
-            snprintf(status_msg, msg_size, "Falta: %s", REL_PATHS[game_slot]);
-        }
+        if (status_msg && msg_size > 0) snprintf(status_msg, msg_size, "Falta: %s", REL_PATHS[game_slot]);
         return -1;
     }
 
@@ -70,18 +72,11 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     param.argp = (void*)full_path;
     param.key = "pops";
 
-    int ret = -1;
-    ret = vshKernelLoadExecVSHMs2(full_path, &param);
+    int apitype = (strncmp(full_path, "ef0:", 4) == 0) ? 0x155 : 0x144;
+    int ret = sctrlKernelLoadExecVSHWithApitype(apitype, full_path, &param);
+    if (ret < 0) ret = vshKernelLoadExecVSHMs2(full_path, &param);
 
-    /* Fallback para PPSSPP caso VSH Bridge retorne erro */
-    if (ret < 0) {
-        ret = sceKernelLoadExec(full_path, (struct SceKernelLoadExecParam*)&param);
-    }
-
-    /* Se ainda falhar, restaura a tela e mostra o codigo exato */
     hal_video_init();
-    if (status_msg && msg_size > 0) {
-        snprintf(status_msg, msg_size, "Falha POPS: 0x%08X", (unsigned int)ret);
-    }
+    if (status_msg && msg_size > 0) snprintf(status_msg, msg_size, "Erro POPS: 0x%08X", (unsigned int)ret);
     return ret;
 }

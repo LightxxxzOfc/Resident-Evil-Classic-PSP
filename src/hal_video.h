@@ -12,5 +12,6 @@ void hal_video_render_title(int timer);
 void hal_video_render_menu(int menu_idx, int active_game, int re2_sub_open, int re2_char_idx, float bg_fade, const char* status_msg);
 void hal_video_render_trophies(int game, int selected);
 void hal_video_render_credits(void);
+void hal_video_render_detect(int progress, const char* mode_lbl, const char* eng_lbl);
 
 #endif
