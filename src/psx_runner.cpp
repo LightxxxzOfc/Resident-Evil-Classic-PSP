@@ -102,6 +102,8 @@ static void psx_vout_open(void) {
     sceGuViewport(2048, 2048, 480, 272);
     sceGuScissor(0, 0, 480, 272);
     sceGuEnable(GU_SCISSOR_TEST);
+    sceGuDisable(GU_ALPHA_TEST);
+    sceGuDisable(GU_BLEND);
     sceGuEnable(GU_TEXTURE_2D);
     sceGuTexMode(GU_PSM_5551, 0, 0, 0);
     sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGB);
@@ -285,20 +287,27 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     sceIoMkdir("saves", 0777);
     Config.McdSlot1 = 1;
     Config.McdSlot2 = 2;
-    Config.HLE = 1;
+    SceUID bfd = sceIoOpen("bios/scph1001.bin", PSP_O_RDONLY, 0777);
+    if (bfd >= 0) {
+        sceIoClose(bfd);
+        strcpy(BiosFile, "bios/scph1001.bin");
+        Config.HLE = 0;
+    } else {
+        Config.HLE = 1;
+    }
     Config.Xa = 1;
-    Config.Mdec = 0;
+    Config.Mdec = 1;
     Config.Cdda = 1;
     Config.PsxAuto = 1;
     Config.Cpu = CPU_DYNAREC;
-    Config.SpuUpdateFreq = SPU_UPDATE_FREQ_2;
+    Config.SpuUpdateFreq = SPU_UPDATE_FREQ_1;
     Config.ForcedXAUpdates = FORCED_XA_UPDATES_AUTO;
     Config.FrameLimit = 0;
     Config.FrameSkip = 1;
 
     spu_config.iHaveConfiguration = 1;
     spu_config.iUseReverb = 0;
-    spu_config.iUseInterpolation = 1;
+    spu_config.iUseInterpolation = 0;
     spu_config.iVolume = 1024;
     spu_config.iUseThread = 0;
     spu_config.iUseFixedUpdates = 1;

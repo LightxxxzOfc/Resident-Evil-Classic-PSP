@@ -3,15 +3,57 @@
 #include <string.h>
 #include "out.h"
 
+#define RING_SAMPLES 8192
+#define CHUNK_SAMPLES 512
+
 static int psp_audio_ch = -1;
-static short __attribute__((aligned(64))) psp_snd_buf[1024 * 2];
+static SceUID psp_audio_thid = -1;
+static volatile int psp_audio_run = 0;
+static short __attribute__((aligned(64))) ring_buf[RING_SAMPLES * 2];
+static volatile unsigned int ring_rd = 0;
+static volatile unsigned int ring_wr = 0;
+
+static int audio_thread(SceSize args, void *argp) {
+    (void)args; (void)argp;
+    short __attribute__((aligned(64))) out_chunk[CHUNK_SAMPLES * 2];
+    while (psp_audio_run) {
+        unsigned int avail = ring_wr - ring_rd;
+        if (avail >= CHUNK_SAMPLES) {
+            for (int i = 0; i < CHUNK_SAMPLES; i++) {
+                unsigned int idx = (ring_rd + i) & (RING_SAMPLES - 1);
+                out_chunk[i * 2]     = ring_buf[idx * 2];
+                out_chunk[i * 2 + 1] = ring_buf[idx * 2 + 1];
+            }
+            ring_rd += CHUNK_SAMPLES;
+            if (psp_audio_ch >= 0) {
+                sceAudioOutputBlocking(psp_audio_ch, PSP_AUDIO_VOLUME_MAX, out_chunk);
+            }
+        } else {
+            sceKernelDelayThread(2000);
+        }
+    }
+    return 0;
+}
 
 static int pspsnd_init(void) {
-    psp_audio_ch = sceAudioChReserve(PSP_AUDIO_NEXT_CHANNEL, 1024, PSP_AUDIO_FORMAT_STEREO);
-    return (psp_audio_ch >= 0) ? 0 : -1;
+    ring_rd = ring_wr = 0;
+    psp_audio_ch = sceAudioChReserve(PSP_AUDIO_NEXT_CHANNEL, CHUNK_SAMPLES, PSP_AUDIO_FORMAT_STEREO);
+    if (psp_audio_ch < 0) return -1;
+    psp_audio_run = 1;
+    psp_audio_thid = sceKernelCreateThread("psx_audio_thr", audio_thread, 0x12, 0x4000, 0, NULL);
+    if (psp_audio_thid >= 0) {
+        sceKernelStartThread(psp_audio_thid, 0, NULL);
+    }
+    return 0;
 }
 
 static void pspsnd_finish(void) {
+    psp_audio_run = 0;
+    if (psp_audio_thid >= 0) {
+        sceKernelWaitThreadEnd(psp_audio_thid, NULL);
+        sceKernelDeleteThread(psp_audio_thid);
+        psp_audio_thid = -1;
+    }
     if (psp_audio_ch >= 0) {
         sceAudioChRelease(psp_audio_ch);
         psp_audio_ch = -1;
@@ -19,22 +61,21 @@ static void pspsnd_finish(void) {
 }
 
 static int pspsnd_busy(void) {
-    if (psp_audio_ch < 0) return 0;
-    return (sceAudioGetChannelRestLen(psp_audio_ch) > 1024) ? 1 : 0;
+    return 0; // Nunca bloqueia o loop do emulador
 }
 
 static void pspsnd_feed(void *data, int bytes) {
-    if (psp_audio_ch < 0 || !data || bytes <= 0) return;
-    int samples = bytes / 4; // stereo 16-bit = 4 bytes per frame
+    if (!psp_audio_run || !data || bytes <= 0) return;
+    int samples = bytes / 4;
     const short *src = (const short *)data;
-    while (samples > 0) {
-        int chunk = (samples > 1024) ? 1024 : samples;
-        memset(psp_snd_buf, 0, sizeof(psp_snd_buf));
-        memcpy(psp_snd_buf, src, chunk * 4);
-        sceAudioOutputBlocking(psp_audio_ch, PSP_AUDIO_VOLUME_MAX, psp_snd_buf);
-        src += chunk * 2;
-        samples -= chunk;
+    unsigned int space = RING_SAMPLES - (ring_wr - ring_rd);
+    if ((unsigned int)samples > space) samples = (int)space;
+    for (int i = 0; i < samples; i++) {
+        unsigned int idx = (ring_wr + i) & (RING_SAMPLES - 1);
+        ring_buf[idx * 2]     = src[i * 2];
+        ring_buf[idx * 2 + 1] = src[i * 2 + 1];
     }
+    ring_wr += (unsigned int)samples;
 }
 
 void out_register_none(struct out_driver *drv) {
