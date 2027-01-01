@@ -10,6 +10,7 @@ extern "C" {
 #include <pspctrl.h>
 #include <pspgu.h>
 #include <psprtc.h>
+#include <pspdebug.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,6 +28,7 @@ extern "C" {
 #include "spu/spu_pcsxrearmed/spu_config.h"
 
 static unsigned int __attribute__((aligned(16))) psx_gu_list[16384];
+static uint16_t __attribute__((aligned(16))) psx_raw_fb[640 * 480];
 static uint16_t __attribute__((aligned(16))) psx_tex_buf[512 * 256];
 static uint16_t psx_lut16[65536];
 static int psx_lut_ok = 0;
@@ -36,7 +38,7 @@ static int cur_psx_game = 0;
 int config_override_enabled = 0;
 int config_override_active = 0;
 struct ps1_controller player_controller[2];
-unsigned short *SCREEN = psx_tex_buf;
+unsigned short *SCREEN = psx_raw_fb;
 int SCREEN_WIDTH = 320;
 int SCREEN_HEIGHT = 240;
 char sstatesdir[256] = "saves";
@@ -76,7 +78,9 @@ static void psx_init_lut(void) {
 
 static void psx_vout_open(void) {
     psx_init_lut();
+    memset(psx_raw_fb, 0, sizeof(psx_raw_fb));
     memset(psx_tex_buf, 0, sizeof(psx_tex_buf));
+    SCREEN = psx_raw_fb;
     sceGuInit();
     sceGuStart(GU_DIRECT, psx_gu_list);
     sceGuDrawBuffer(GU_PSM_5551, (void*)0, 512);
@@ -112,17 +116,17 @@ static void psx_check_ram_trophies(void) {
         if (hp > 0 && hp <= 200) trophies_unlock(2, 0);
     }
 }
-
 extern "C" {
 
 void update_window_size(int w, int h, bool ntsc_fix) {
     (void)ntsc_fix;
-    SCREEN_WIDTH = (w > 0 && w <= 512) ? w : 320;
-    SCREEN_HEIGHT = (h > 0 && h <= 256) ? h : 240;
+    SCREEN_WIDTH = (w > 0 && w <= 640) ? w : 320;
+    SCREEN_HEIGHT = (h > 0 && h <= 480) ? h : 240;
+    SCREEN = psx_raw_fb;
 }
 
 void video_clear(void) {
-    memset(psx_tex_buf, 0, sizeof(psx_tex_buf));
+    memset(psx_raw_fb, 0, sizeof(psx_raw_fb));
 }
 
 void video_clear_cache(void) {
@@ -132,13 +136,16 @@ void video_clear_cache(void) {
 void video_flip(void) {
     psx_check_ram_trophies();
 
-    int cw = (SCREEN_WIDTH > 512) ? 512 : SCREEN_WIDTH;
-    int ch = (SCREEN_HEIGHT > 256) ? 256 : SCREEN_HEIGHT;
+    int src_w = (SCREEN_WIDTH > 0) ? SCREEN_WIDTH : 320;
+    int src_h = (SCREEN_HEIGHT > 0) ? SCREEN_HEIGHT : 240;
+    int cw = (src_w > 512) ? 512 : src_w;
+    int ch = (src_h > 256) ? 256 : src_h;
 
     for (int row = 0; row < ch; row++) {
-        uint16_t *line = psx_tex_buf + row * 512;
+        const uint16_t *src = psx_raw_fb + row * src_w;
+        uint16_t *dst = psx_tex_buf + row * 512;
         for (int col = 0; col < cw; col++) {
-            line[col] = psx_lut16[line[col]];
+            dst[col] = psx_lut16[src[col]];
         }
     }
 
@@ -224,9 +231,14 @@ int GameMenu(void) { return 0; }
 void SysPrintf(const char *fmt, ...) { (void)fmt; }
 void SysMessage(const char *fmt, ...) { (void)fmt; }
 void SysRunGui(void) { psx_emu_running = 0; }
-} // extern "C"
-
 void set_cdrom_name(const char *filepath) { (void)filepath; }
+
+int getrusage(int who, void *usage) {
+    (void)who; (void)usage;
+    return 0;
+}
+
+} // extern "C"
 
 static const char* DISC_NAMES[4] = {
     "discs/RE1.cue", "discs/RE2_LEON.cue", "discs/RE2_CLAIRE.cue", "discs/RE3.cue"
@@ -234,11 +246,6 @@ static const char* DISC_NAMES[4] = {
 static const char* DISC_ALT[4] = {
     "discs/RE1.bin", "discs/RE2_LEON.bin", "discs/RE2_CLAIRE.bin", "discs/RE3.bin"
 };
-
-extern "C" int getrusage(int who, void *usage) {
-    (void)who; (void)usage;
-    return 0;
-}
 
 extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
     if (game_slot < 0 || game_slot > 3) return -1;
@@ -257,7 +264,9 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     cur_psx_game = game_slot;
     menu_bgm_stop();
     hal_video_shutdown();
-    psx_vout_open();
+
+    pspDebugScreenInit();
+    pspDebugScreenPrintf("Iniciando PCSX4ALL...\nISO: %s\n", iso_path);
 
     memset(&Config, 0, sizeof(Config));
     memset(player_controller, 0, sizeof(player_controller));
@@ -266,6 +275,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     player_controller[0].joy_left_ax1 = 127;
     player_controller[0].joy_right_ax0 = 127;
     player_controller[0].joy_right_ax1 = 127;
+
     sceIoMkdir("saves", 0777);
     Config.McdSlot1 = 1;
     Config.McdSlot2 = 2;
@@ -295,21 +305,36 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     gpu_unai_config_ext.ntsc_fix = 1;
 
     SetIsoFile(iso_path);
-    if (psxInit() == 0) {
-        if (LoadPlugins() == 0) {
+    int r_init = psxInit();
+    pspDebugScreenPrintf("psxInit() = %d\n", r_init);
+    if (r_init == 0) {
+        int r_plug = LoadPlugins();
+        pspDebugScreenPrintf("LoadPlugins() = %d\n", r_plug);
+        if (r_plug == 0) {
             psxReset();
-            if (CheckCdrom() == 0 && LoadCdrom() == 0) {
+            int r_chk = CheckCdrom();
+            int r_ld = LoadCdrom();
+            pspDebugScreenPrintf("CheckCdrom() = %d | LoadCdrom() = %d | ID: %s\n", r_chk, r_ld, CdromId);
+            sceKernelDelayThread(1500000);
+            if (r_chk == 0 && r_ld == 0) {
                 LoadMcd(MCD1, McdPath1);
                 LoadMcd(MCD2, McdPath2);
+                psx_vout_open();
                 psx_emu_running = 1;
                 psxCpu->Execute();
+                psx_vout_close();
+            } else {
+                sceKernelDelayThread(2500000);
             }
             ReleasePlugins();
+        } else {
+            sceKernelDelayThread(2500000);
         }
         psxShutdown();
+    } else {
+        sceKernelDelayThread(2500000);
     }
 
-    psx_vout_close();
     hal_video_init();
     menu_bgm_set_game(0);
     return 0;
