@@ -19,8 +19,8 @@ OBJS = src/main.o src/hal_video.o src/hal_audio.o src/hal_input.o src/menu_bgm.o
        src/pops_launcher.o src/platform_detect.o src/psx_runner.o src/trophies.o $(PCSX_OBJS)
 
 INCDIR = src cores/pcsx/include cores/pcsx/libpcsxcore cores/pcsx/gpulib cores/pcsx/gpu_unai cores/pcsx/dfsound cores/pcsx/frontend
-CFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP  -std=gnu99 -Wno-implicit-function-declaration -Wno-int-conversion
-CXXFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP  -fno-exceptions -fno-rtti
+CFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP -DGPU_UNAI_NO_OLD  -std=gnu99 -Wno-implicit-function-declaration -Wno-int-conversion
+CXXFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fsingle-precision-constant -fno-math-errno -fno-strict-aliasing -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP -DGPU_UNAI_NO_OLD  -fno-exceptions -fno-rtti
 ASFLAGS = $(CFLAGS)
 
 LIBDIR =

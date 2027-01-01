@@ -23,7 +23,7 @@
 #define GPU_UNAI_H
 
 #include <stdint.h>
-#include "gpu.h"
+#include "../gpu_unai/gpu.h"
 
 // Header shared between both standalone gpu_unai (gpu.cpp) and new
 // gpulib-compatible gpu_unai (gpulib_if.cpp)
