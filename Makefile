@@ -9,7 +9,7 @@ cores/pcsx/libpcsxcore/ppf.o cores/pcsx/libpcsxcore/psxbios.o cores/pcsx/libpcsx
 cores/pcsx/libpcsxcore/psxcounters.o cores/pcsx/libpcsxcore/psxdma.o cores/pcsx/libpcsxcore/psxevents.o \
 cores/pcsx/libpcsxcore/psxhw.o cores/pcsx/libpcsxcore/psxinterpreter.o cores/pcsx/libpcsxcore/psxmem.o \
 cores/pcsx/libpcsxcore/r3000a.o cores/pcsx/libpcsxcore/sio.o cores/pcsx/libpcsxcore/spu.o \
-cores/pcsx/gpulib/gpu.o cores/pcsx/gpulib/gpu_async.o cores/pcsx/gpulib/prim.o cores/pcsx/gpulib/vout_pl.o \
+cores/pcsx/gpulib/gpu.o cores/pcsx/gpulib/prim.o cores/pcsx/gpulib/vout_pl.o \
 cores/pcsx/gpu_unai/gpulib_if.o \
 cores/pcsx/dfsound/adsr.o cores/pcsx/dfsound/dma.o cores/pcsx/dfsound/freeze.o \
 cores/pcsx/dfsound/nullsnd.o cores/pcsx/dfsound/out.o cores/pcsx/dfsound/psp_out.o \
