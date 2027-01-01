@@ -34,6 +34,7 @@ cores/pcsx/src/spu/spu_pcsxrearmed/reverb.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/xa.o \
 cores/pcsx/src/plugin_lib/plugin_lib.o \
 cores/pcsx/src/plugin_lib/pl_sshot.o \
+	cores/pcsx/src/plugin_lib/perfmon.o \
 cores/pcsx/src/external_lib/ioapi.o \
 cores/pcsx/src/external_lib/unzip.o
 
@@ -57,7 +58,7 @@ CXXFLAGS = -O2 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w -fs
 ASFLAGS = $(CFLAGS)
 
 LIBDIR =
-LIBS = -lpspgu -lpsputility -lpspgum -lpspaudio -lpspctrl -lpsprtc -lpsppower -lpspvshbridge -lpspdebug -lz -lstdc++ -lm
+LIBS = -lpspgu -lpsputility -lpspgum -lpspaudio -lpspctrl -lpsprtc -lpsppower -lpspvshbridge -lpspsystemctrl_user -lpspdebug -lz -lstdc++ -lm
 LDFLAGS =
 
 BUILD_PRX = 1
