@@ -21,7 +21,12 @@ cores/pcsx/src/ppf.o \
 cores/pcsx/src/cheat.o \
 cores/pcsx/src/sio.o \
 cores/pcsx/src/pad.o \
-cores/pcsx/src/gte.o \
+cores/pcsx/src/recompiler/mips/recompiler.o \
+	cores/pcsx/src/recompiler/mips/host_asm.o \
+	cores/pcsx/src/recompiler/mips/mem_mapping.o \
+	cores/pcsx/src/recompiler/mips/mips_codegen.o \
+	cores/pcsx/src/recompiler/mips/mips_disasm.o \
+	cores/pcsx/src/gte.o \
 cores/pcsx/src/gpu/gpu_unai/gpu.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/spu.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/dma.o \
