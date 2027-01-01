@@ -2,10 +2,20 @@
 #define __PLUGIN_LIB_H__
 
 #include <stdint.h>
+#include "psemu_plugin_defs.h"
 
 enum {
-    C_BORDERLESS = 0,
-    C_INGAME
+    C_AUTO = 0,
+    C_INGAME,
+    C_BORDERLESS,
+    C_MANUAL
+};
+
+enum {
+    PGS_VRAM_TRANSFER_START = 0,
+    PGS_VRAM_TRANSFER_END,
+    PGS_PRIMITIVE_START,
+    PGS_PRIMITIVE_END
 };
 
 struct rearmed_cbs {
@@ -16,6 +26,7 @@ struct rearmed_cbs {
     void (*pl_vout_close)(void);
     void *(*mmap)(unsigned int size);
     void (*munmap)(void *ptr, unsigned int size);
+    void (*pl_get_layer_pos)(int *x, int *y, int *w, int *h);
     int screen_centering_type;
     int screen_centering_x;
     int screen_centering_y;
@@ -39,6 +50,9 @@ struct rearmed_cbs {
     int gpu_unai_blending;
     int gpu_unai_dithering;
     int gpu_unai_scale_hires;
+    int gpu_state_change;
+    unsigned int gpu_hcnt;
+    unsigned int gpu_frame_count;
     int mod_init;
     void *gles_display;
     void *gles_surface;
