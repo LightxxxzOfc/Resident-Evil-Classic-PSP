@@ -227,7 +227,6 @@ void SysRunGui(void) { psx_emu_running = 0; }
 } // extern "C"
 
 void set_cdrom_name(const char *filepath) { (void)filepath; }
-void EmuUpdate(void) { pad_update(); }
 
 static const char* DISC_NAMES[4] = {
     "discs/RE1.cue", "discs/RE2_LEON.cue", "discs/RE2_CLAIRE.cue", "discs/RE3.cue"
