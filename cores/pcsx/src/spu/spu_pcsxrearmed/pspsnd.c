@@ -36,14 +36,33 @@ static int audio_thread(SceSize args, void *argp) {
 }
 
 static int pspsnd_init(void) {
+    // Avoid leaking a channel/thread if the SPU backend is opened twice.
+    if (psp_audio_ch >= 0 || psp_audio_thid >= 0 || psp_audio_run)
+        return -1;
+
     ring_rd = ring_wr = 0;
     psp_audio_ch = sceAudioChReserve(PSP_AUDIO_NEXT_CHANNEL, CHUNK_SAMPLES, PSP_AUDIO_FORMAT_STEREO);
-    if (psp_audio_ch < 0) return -1;
-    psp_audio_run = 1;
+    if (psp_audio_ch < 0)
+        return -1;
+
     psp_audio_thid = sceKernelCreateThread("psx_audio_thr", audio_thread, 0x12, 0x4000, 0, NULL);
-    if (psp_audio_thid >= 0) {
-        sceKernelStartThread(psp_audio_thid, 0, NULL);
+    if (psp_audio_thid < 0) {
+        sceAudioChRelease(psp_audio_ch);
+        psp_audio_ch = -1;
+        return -1;
     }
+
+    psp_audio_run = 1;
+    int start_result = sceKernelStartThread(psp_audio_thid, 0, NULL);
+    if (start_result < 0) {
+        psp_audio_run = 0;
+        sceKernelDeleteThread(psp_audio_thid);
+        psp_audio_thid = -1;
+        sceAudioChRelease(psp_audio_ch);
+        psp_audio_ch = -1;
+        return -1;
+    }
+
     return 0;
 }
 
