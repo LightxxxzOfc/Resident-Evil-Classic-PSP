@@ -30,7 +30,7 @@ extern "C" {
 
 static unsigned int __attribute__((aligned(16))) psx_gu_list[16384];
 static uint16_t __attribute__((aligned(16))) psx_raw_fb[640 * 480];
-static uint16_t __attribute__((aligned(16))) psx_tex_buf[512 * 256];
+static uint16_t __attribute__((aligned(16))) psx_tex_buf[512 * 512];
 static uint16_t psx_lut16[65536];
 static int psx_lut_ok = 0;
 static volatile int psx_emu_running = 0;
@@ -152,17 +152,28 @@ void video_flip(void) {
     if (++flip_count <= 5) psx_log("video_flip #%d (%dx%d)\n", flip_count, SCREEN_WIDTH, SCREEN_HEIGHT);
     psx_check_ram_trophies();
 
-    int src_w = (SCREEN_WIDTH > 0) ? SCREEN_WIDTH : 320;
-    int src_h = (SCREEN_HEIGHT > 0) ? SCREEN_HEIGHT : 240;
+    int src_w = (SCREEN_WIDTH > 0 && SCREEN_WIDTH <= 640) ? SCREEN_WIDTH : 320;
+    int src_h = (SCREEN_HEIGHT > 0 && SCREEN_HEIGHT <= 480) ? SCREEN_HEIGHT : 240;
     int cw = (src_w > 512) ? 512 : src_w;
-    int ch = (src_h > 256) ? 256 : src_h;
+    int ch = (src_h > 512) ? 512 : src_h;
+    int tex_h = (ch > 256) ? 512 : 256;
 
-    int tex_stride = (src_w <= 512) ? 512 : 1024;
-    sceKernelDcacheWritebackRange(psx_raw_fb, src_w * ch * 2);
+    // The PS1 framebuffer is tightly packed using SCREEN_WIDTH as its stride.
+    // PSP GU textures need a matching buffer stride, so repack each row into
+    // a 512-pixel-wide, power-of-two texture before uploading it.
+    for (int y = 0; y < ch; y++) {
+        uint16_t *dst = psx_tex_buf + y * 512;
+        const uint16_t *src = psx_raw_fb + y * src_w;
+        memcpy(dst, src, cw * sizeof(uint16_t));
+        if (cw < 512)
+            memset(dst + cw, 0, (512 - cw) * sizeof(uint16_t));
+    }
+
+    sceKernelDcacheWritebackRange(psx_tex_buf, 512 * tex_h * sizeof(uint16_t));
     sceGuStart(GU_DIRECT, psx_gu_list);
     sceGuClearColor(0xFF000000);
     sceGuClear(GU_COLOR_BUFFER_BIT);
-    sceGuTexImage(0, tex_stride, 256, src_w, psx_raw_fb);
+    sceGuTexImage(0, 512, tex_h, 512, psx_tex_buf);
     struct PsxVertex *v = (struct PsxVertex*)sceGuGetMemory(2 * sizeof(struct PsxVertex));
     v[0].u = 0; v[0].v = 0; v[0].x = 0; v[0].y = 0; v[0].z = 0;
     v[1].u = (unsigned short)cw; v[1].v = (unsigned short)ch; v[1].x = 480; v[1].y = 272; v[1].z = 0;
