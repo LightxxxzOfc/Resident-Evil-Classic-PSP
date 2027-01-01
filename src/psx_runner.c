@@ -80,15 +80,15 @@ static void psx_vout_set_mode(int w, int h, int raw_w, int raw_h, int bpp) {
 }
 
 static void psx_check_ram_trophies(void) {
-    if (!psxM) return;
+    if (!psxMem.psxM) return;
     if (cur_psx_game == 0) {
-        uint16_t hp = *(const uint16_t*)(psxM + 0x0C51AC);
+        uint16_t hp = *(const uint16_t*)(psxMem.psxM + 0x0C51AC);
         if (hp > 0 && hp <= 200) trophies_unlock(0, 0);
     } else if (cur_psx_game == 1 || cur_psx_game == 2) {
-        uint16_t hp = *(const uint16_t*)(psxM + 0x0D65FE);
+        uint16_t hp = *(const uint16_t*)(psxMem.psxM + 0x0D65FE);
         if (hp > 0 && hp <= 200) trophies_unlock(1, 0);
     } else if (cur_psx_game == 3) {
-        uint16_t hp = *(const uint16_t*)(psxM + 0x0CC27E);
+        uint16_t hp = *(const uint16_t*)(psxMem.psxM + 0x0CC27E);
         if (hp > 0 && hp <= 200) trophies_unlock(2, 0);
     }
 }
@@ -160,7 +160,7 @@ static uint16_t read_psp_pad_psx(void) {
     return b;
 }
 
-unsigned char PAD1_startPoll(int pad) { (void)pad; return 0xFF; }
+unsigned char PAD1_startPoll(void) { return 0xFF; }
 unsigned char PAD1_poll(unsigned char value, int *more_data) {
     static int byte_idx = 0;
     static uint16_t btns = 0xFFFF;
@@ -172,7 +172,7 @@ unsigned char PAD1_poll(unsigned char value, int *more_data) {
     if (more_data) *more_data = 0;
     return (uint8_t)(btns >> 8);
 }
-unsigned char PAD2_startPoll(int pad) { (void)pad; return 0xFF; }
+unsigned char PAD2_startPoll(void) { return 0xFF; }
 unsigned char PAD2_poll(unsigned char value, int *more_data) { (void)value; if (more_data) *more_data = 0; return 0xFF; }
 long PAD1_init(long flags) { (void)flags; return 0; }
 long PAD1_shutdown(void) { return 0; }
@@ -257,7 +257,7 @@ int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
         LoadCdrom();
         psx_emu_running = 1;
         while (psx_emu_running) {
-            psxCpu->ExecuteBlock(0);
+            psxCpu->ExecuteBlock(&psxRegs, 0);
         }
         ClosePlugins();
         ReleasePlugins();
