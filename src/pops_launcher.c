@@ -19,7 +19,8 @@ struct SceKernelLoadExecVSHParam {
     u32 unk5;
 };
 
-int vshKernelLoadExecVSHMs1(const char *file, struct SceKernelLoadExecVSHParam *param);
+int vshKernelLoadExecVSHMs2(const char *file, struct SceKernelLoadExecVSHParam *param);
+int vshKernelLoadExecVSHMs4(const char *file, struct SceKernelLoadExecVSHParam *param);
 
 static const char* REL_PATHS[4] = {
     "games/RE1/EBOOT.PBP",
@@ -60,7 +61,6 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
         return -1;
     }
 
-    /* Aplica fade-out suave na musica Save Room antes de entrar no jogo */
     menu_bgm_stop();
     hal_video_shutdown();
 
@@ -71,6 +71,22 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     param.argp = (void*)full_path;
     param.key = "pops";
 
-    vshKernelLoadExecVSHMs1(full_path, &param);
-    return 0;
+    int ret = -1;
+    if (strncmp(full_path, "ef0:", 4) == 0) {
+        ret = vshKernelLoadExecVSHMs4(full_path, &param);
+    } else {
+        ret = vshKernelLoadExecVSHMs2(full_path, &param);
+    }
+
+    /* Fallback para PPSSPP caso VSH Bridge retorne erro */
+    if (ret < 0) {
+        ret = sceKernelLoadExec(full_path, (struct SceKernelLoadExecParam*)&param);
+    }
+
+    /* Se ainda falhar, restaura a tela e mostra o codigo exato */
+    hal_video_init();
+    if (status_msg && msg_size > 0) {
+        snprintf(status_msg, msg_size, "Falha POPS: 0x%08X", (unsigned int)ret);
+    }
+    return ret;
 }
