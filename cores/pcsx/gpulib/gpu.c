@@ -1,4 +1,4 @@
-#include "psemu_plugin_defs.h"
+#include "../libpcsxcore/gpu.h"
 /*
  * (C) Gražvydas "notaz" Ignotas, 2011-2012
  *
