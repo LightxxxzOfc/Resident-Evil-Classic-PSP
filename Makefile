@@ -49,7 +49,7 @@ INCDIR = src \
          cores/pcsx/src/plugin_lib \
          cores/pcsx/src/external_lib
 
-COMMON_DEFS = -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP -DGPU_UNAI -DSPU_PCSXREARMED -DUSE_BGR15 -DTIME_IN_MSEC \
+COMMON_DEFS = -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP -DGPU_UNAI -DSPU_PCSXREARMED -DUSE_BGR15 -DTIME_IN_MSEC -DIOAPI_NO_64 \
               -DSPU_UPDATE_FREQ_DEFAULT=2 -DFORCED_XA_UPDATES_DEFAULT=1 \
               -DINLINE="static __inline__" -Dasm="__asm__ __volatile__"
 
