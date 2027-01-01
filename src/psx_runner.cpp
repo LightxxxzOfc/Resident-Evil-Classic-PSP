@@ -219,9 +219,9 @@ int GameMenu(void) { return 0; }
 void SysPrintf(const char *fmt, ...) { (void)fmt; }
 void SysMessage(const char *fmt, ...) { (void)fmt; }
 void SysRunGui(void) { psx_emu_running = 0; }
-void EmuUpdate(void) { pad_update(); }
-
 } // extern "C"
+
+void EmuUpdate(void) { pad_update(); }
 
 static const char* DISC_NAMES[4] = {
     "discs/RE1.cue", "discs/RE2_LEON.cue", "discs/RE2_CLAIRE.cue", "discs/RE3.cue"
