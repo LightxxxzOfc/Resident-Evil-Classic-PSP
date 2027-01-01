@@ -55,7 +55,7 @@ static void unlock_trophy(int game, int idx, const char* title, const char* desc
     if (game < 0 || game >= TROPHY_GAMES || idx < 0 || idx >= TROPHY_MAX) return;
     if (stamps[game][idx].unlocked) return;
 
-    pspTime tm;
+    ScePspDateTime tm;
     if (sceRtcGetCurrentClockLocalTime(&tm) >= 0) {
         stamps[game][idx].year   = tm.year;
         stamps[game][idx].month  = tm.month;
