@@ -25,6 +25,10 @@ struct ps1_controller {
 };
 extern struct ps1_controller player_controller[2];
 
+extern int config_override_enabled;
+extern int config_override_active;
+void set_cdrom_name(const char *filepath);
+
 extern unsigned short *SCREEN;
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;

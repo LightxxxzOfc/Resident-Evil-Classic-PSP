@@ -31,6 +31,8 @@ static int psx_lut_ok = 0;
 static volatile int psx_emu_running = 0;
 static int cur_psx_game = 0;
 
+int config_override_enabled = 0;
+int config_override_active = 0;
 struct ps1_controller player_controller[2];
 unsigned short *SCREEN = psx_tex_buf;
 int SCREEN_WIDTH = 320;
@@ -222,6 +224,7 @@ void SysMessage(const char *fmt, ...) { (void)fmt; }
 void SysRunGui(void) { psx_emu_running = 0; }
 } // extern "C"
 
+void set_cdrom_name(const char *filepath) { (void)filepath; }
 void EmuUpdate(void) { pad_update(); }
 
 static const char* DISC_NAMES[4] = {
