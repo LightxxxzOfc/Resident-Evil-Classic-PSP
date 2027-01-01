@@ -32,10 +32,10 @@ cores/pcsx/src/spu/spu_pcsxrearmed/registers.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/adsr.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/reverb.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/xa.o \
-         cores/pcsx/src/plugin_lib/plugin_lib.o \
-	cores/pcsx/src/plugin_lib/pl_sshot.o \
-	cores/pcsx/src/external_lib/ioapi.o \
-         cores/pcsx/src/external_lib/unzip.o
+cores/pcsx/src/plugin_lib/plugin_lib.o \
+cores/pcsx/src/plugin_lib/pl_sshot.o \
+cores/pcsx/src/external_lib/ioapi.o \
+cores/pcsx/src/external_lib/unzip.o
 
 OBJS = src/main.o src/hal_video.o src/hal_audio.o src/hal_input.o src/menu_bgm.o \
        src/pops_launcher.o src/platform_detect.o src/psx_runner.o src/trophies.o $(PCSX_OBJS)
@@ -45,6 +45,7 @@ INCDIR = src \
          cores/pcsx/src/port/psp \
          cores/pcsx/src/gpu/gpu_unai \
          cores/pcsx/src/spu/spu_pcsxrearmed \
+         cores/pcsx/src/plugin_lib \
          cores/pcsx/src/external_lib
 
 COMMON_DEFS = -D_PSP_FW_VERSION=660 -DPSP -DHAVE_PSP -DGPU_UNAI -DSPU_PCSXREARMED -DUSE_BGR15 -DTIME_IN_MSEC \
