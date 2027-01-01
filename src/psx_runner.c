@@ -269,3 +269,4 @@ int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
     return 0;
 }
 void ApplyCheats(void) {}
+void Apply_Hacks_Cdrom(void) {}

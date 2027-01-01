@@ -1,7 +1,7 @@
 TARGET = ResidentEvilCol
 PCSX_OBJS = \
 cores/pcsx/libpcsxcore/cdriso.o cores/pcsx/libpcsxcore/cdrom.o cores/pcsx/libpcsxcore/cdrom-async.o \
-cores/pcsx/libpcsxcore/database.o cores/pcsx/libpcsxcore/decode_xa.o \
+cores/pcsx/libpcsxcore/decode_xa.o \
 cores/pcsx/libpcsxcore/disr3000a.o cores/pcsx/libpcsxcore/gpu.o cores/pcsx/libpcsxcore/gte.o \
 cores/pcsx/libpcsxcore/gte_divider.o cores/pcsx/libpcsxcore/gte_nf.o cores/pcsx/libpcsxcore/mdec.o \
 cores/pcsx/libpcsxcore/misc.o cores/pcsx/libpcsxcore/pad.o cores/pcsx/libpcsxcore/plugins.o \
