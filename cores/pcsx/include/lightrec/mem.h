@@ -1,1 +1,0 @@
-#define LIGHTREC_CUSTOM_MAP 0

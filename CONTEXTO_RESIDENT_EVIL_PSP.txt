@@ -1,0 +1,64 @@
+================================================================================
+CONTEXTO COMPLETO DO PROJETO: RESIDENT EVIL CLASSIC COLLECTION (PSP)
+Autor / Criador: @LightxzSSS
+Ambiente: Android Termux + GitHub CLI (gh) + GitHub Actions (pspdev/pspdev:latest)
+================================================================================
+
+1. REGRA DE OURO E SEGURANCA
+- NUNCA tocar, alterar ou apagar o repositorio original ~/Castlevania-Advance-PSP (nem no Termux nem no GitHub), pois contem os arquivos publicos para download.
+- Todo trabalho ocorre exclusivamente em: ~/Resident-Evil-Classic-PSP
+- Repositorio GitHub novo: Resident-Evil-Classic-PSP (branch: main).
+
+2. REGRAS DE COMANDO E COMUNICACAO NO TERMUX
+- Dividir codigos grandes em blocos curtos (Parte 1 com '>', Parte 2 com '>>') para o terminal do celular nao cortar linhas.
+- Evitar escrever URLs completas com https:// nos comandos de terminal (usar 'gh repo clone', 'gh run watch', 'gh run download', etc.).
+- Para baixar o build compilado do GitHub Actions direto para Downloads:
+  rm -rf /sdcard/Download/Resident_Evil_Classic_Collection_PSP
+  gh run download -n Resident_Evil_Classic_Collection_PSP -D /sdcard/Download/Resident_Evil_Classic_Collection_PSP
+
+3. ARQUITETURA DO PORTAL (LAUNCHER EM C / PSPSDK / GU)
+- Pasta no PSP: ms0:/PSP/GAME/ResidentEvilCollection/ (compativel tambem com ef0:/ no PSP Go).
+- Fluxo de Telas (src/main.c & src/hal_video.c):
+  1) SCREEN_WARNING: Aviso de violencia e saude.
+  2) SCREEN_DISCLAIMER: Projeto gratuito feito de fa para fa (Capcom e PlayStation, YouTube: @LightxzSSS).
+  3) SCREEN_TITLE: Arte widescreen 512x272 (title_bg_tex) com zoom-out suave + faixa inferior "PRESSIONE START" (title_press_tex) pulsando em tempo real.
+  4) SCREEN_MENU (Estilo Devil May Cry HD Collection):
+     - Background dinamico em tela cheia (480x272) que muda conforme o cursor passa pelos 3 jogos (bg_re1_tex, bg_re2_tex, bg_re3_tex) com degrade escuro na metade esquerda.
+     - Coluna vertical na esquerda navegavel com CIMA/BAIXO (6 itens):
+       [0] Logo Resident Evil (Director's Cut) -> Inicia games/RE1/EBOOT.PBP
+       [1] Logo Resident Evil 2 -> Abre sub-menu "LEON S. KENNEDY (DISCO 1)" / "CLAIRE REDFIELD (DISCO 2)" -> Inicia games/RE2_LEON/EBOOT.PBP ou games/RE2_CLAIRE/EBOOT.PBP
+       [2] Logo Resident Evil 3: Nemesis -> Inicia games/RE3/EBOOT.PBP
+       [3] TROFEUS -> Abre galeria estilo RetroAchievements separada em sessoes por jogo ([L]/[R] alterna RE1, RE2, RE3).
+       [4] CREDITOS -> Tela dedicada ao port do @LightxzSSS.
+       [5] SAIR -> Sai para a XMB.
+- Audio (src/menu_bgm.c):
+  - Arquivo: audio/theme_re.wav (22050 Hz, 16-bit Stereo PCM, Resident Evil 2 Save Room).
+  - Inicia com fade-in na Tela de Titulo, continua tocando sem cortes no Menu Principal e aplica fade-out suave antes de lancar o jogo via vshKernelLoadExecVSHMs1 (libpspvshbridge).
+
+4. OS 4 JOGOS DE PS1 (VERSOES PT-BR) E CONVERSAO VIA POP-FE
+- ISOs extraidas em: /sdcard/Download/re_isos/{RE1,RE2_LEON,RE2_CLAIRE,RE3}
+  - RE1: Resident Evil - Director's Cut (PT-BR Legendado) -> Game ID: SLUS00747 -> games/RE1/EBOOT.PBP
+  - RE2 Leon: Resident Evil 2 Dual Shock - Leon (PT-BR Legendado) -> Game ID: SLUS00748 -> games/RE2_LEON/EBOOT.PBP
+  - RE2 Claire: Resident Evil 2 Dual Shock - Claire (PT-BR Legendado) -> Mesmo Save ID SLUS00748 (compartilha Memory Card virtual para liberar Cenario B) -> games/RE2_CLAIRE/EBOOT.PBP
+  - RE3: Resident Evil 3: Nemesis (PT-BR Dublado) -> Game ID: SLUS00923 -> games/RE3/EBOOT.PBP
+- Ferramenta instalada no Termux: ~/pop-fe (com biblioteca lzrc compilada em ~/pop-fe/lzrc).
+- Comando padrao de conversao (rodar de dentro de ~/pop-fe, SEM --psx-undither):
+  python3 pop-fe.py --psp-dir "/sdcard/Download/tmp_pops_out" --game_id "<ID>" --title "<TITULO>" --force-no-assets "<CAMINHO_CUE>"
+
+5. PLUGIN POPS (plugin/main.c -> release/seplugins/re_trophies.prx)
+- Buff Grafico em Tempo Real no framebuffer do POPS: +20% Saturacao, +10% Contraste e +10% Brilho (via LUT pre-calculada 16-bit RGB5551 e 32-bit RGBA8888).
+- Sistema de Trofeus em Tempo Real estilo RetroAchievements:
+  - Monitora RAM do PS1 (0x09000000) no POPS, grava em ms0:/PSP/GAME/ResidentEvilCollection/trophies.dat (com timestamp RTC) e exibe banner estilo RetroAchievements (moldura dourada/escura, emblema/badge do trofeu, titulo em dourado e descricao).
+  - Galeria de Trofeus no Portal (SCREEN_TROPHIES) tambem deve seguir o visual estilo RetroAchievements (emblemas/badges, barra de progresso, pontuacao/porcentagem e sessoes separadas por jogo).
+
+6. PONTO EXATO ONDE PARAMOS (PROXIMOS PASSOS IMEDIATOS)
+- [FEITO] Visual principal do Portal compilado e testado no PSP com sucesso (ajuste fino do logo RE3 e centralizacao de aviso ja aplicados em src/hal_video.c).
+- [FEITO] RE3 convertido para /sdcard/Download/Resident_Evil_Classic_Collection_PSP/PSP/GAME/ResidentEvilCollection/games/RE3/EBOOT.PBP (426 MB).
+- [EM ANDAMENTO NA ABA 1 DO TERMUX] Conversao do RE1 (SLUS00747) -> seguido por RE2_LEON (SLUS00748) e RE2_CLAIRE (SLUS00748). Conferir com:
+  ls -lh /sdcard/Download/Resident_Evil_Classic_Collection_PSP/PSP/GAME/ResidentEvilCollection/games/*/EBOOT.PBP /sdcard/Download/tmp_pops_out/*/EBOOT.PBP 2>/dev/null
+- [EM ANDAMENTO NA ABA 2 DO TERMUX] Parte 1 do plugin/main.c (LUT do buff grafico +20 Sat / +10 Con / +10 Bri) ja foi gravada.
+- [PROXIMO PASSO]
+  1) Gravar Parte 2 do plugin/main.c com o pop-up visual estilo RetroAchievements.
+  2) Atualizar a tela SCREEN_TROPHIES em src/hal_video.c e src/trophies.c para ficar no estilo RetroAchievements (diferenciando do Castlevania).
+  3) Fazer git add, commit, push e baixar o artefato atualizado no Termux.
+================================================================================
