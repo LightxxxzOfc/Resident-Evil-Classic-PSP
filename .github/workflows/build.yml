@@ -17,7 +17,7 @@ jobs:
 
       - name: Build Portal EBOOT.PBP and Trophies PRX
         run: |
-          make -j$(nproc)
+          set -o pipefail; make -j$(nproc) 2>&1 | tee build.log || { grep -E 'error:|undefined reference' build.log | head -n 15 | sed 's/^/::error::/'; exit 1; }
           make -C plugin -j$(nproc)
           mkdir -p release/PSP/GAME/ResidentEvilCollection/audio
           mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE1
