@@ -706,7 +706,7 @@ void renderer_set_interlace(int enable, int is_odd)
   renderer_notify_screen_change(&gpu.screen);
 }
 
-#include "../../frontend/plugin_lib.h"
+#include "../frontend/plugin_lib.h"
 // Handle any gpulib settings applicable to gpu_unai:
 void renderer_set_config(const struct rearmed_cbs *cbs)
 {
