@@ -10,6 +10,7 @@ extern "C" {
 #include <pspctrl.h>
 #include <pspgu.h>
 #include <psprtc.h>
+#include <psppower.h>
 #include <pspdebug.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,19 +155,12 @@ void video_flip(void) {
     int cw = (src_w > 512) ? 512 : src_w;
     int ch = (src_h > 256) ? 256 : src_h;
 
-    for (int row = 0; row < ch; row++) {
-        const uint16_t *src = psx_raw_fb + row * src_w;
-        uint16_t *dst = psx_tex_buf + row * 512;
-        for (int col = 0; col < cw; col++) {
-            dst[col] = psx_lut16[src[col]];
-        }
-    }
-
-    sceKernelDcacheWritebackInvalidateAll();
+    int tex_stride = (src_w <= 512) ? 512 : 1024;
+    sceKernelDcacheWritebackRange(psx_raw_fb, src_w * ch * 2);
     sceGuStart(GU_DIRECT, psx_gu_list);
     sceGuClearColor(0xFF000000);
     sceGuClear(GU_COLOR_BUFFER_BIT);
-    sceGuTexImage(0, 512, 256, 512, psx_tex_buf);
+    sceGuTexImage(0, tex_stride, 256, src_w, psx_raw_fb);
     struct PsxVertex *v = (struct PsxVertex*)sceGuGetMemory(2 * sizeof(struct PsxVertex));
     v[0].u = 0; v[0].v = 0; v[0].x = 0; v[0].y = 0; v[0].z = 0;
     v[1].u = (unsigned short)cw; v[1].v = (unsigned short)ch; v[1].x = 480; v[1].y = 272; v[1].z = 0;
@@ -278,8 +272,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     menu_bgm_stop();
     hal_video_shutdown();
 
-    pspDebugScreenInit();
-    pspDebugScreenPrintf("Iniciando PCSX4ALL...\nISO: %s\n", iso_path);
+    scePowerSetClockFrequency(333, 333, 166);
 
     memset(&Config, 0, sizeof(Config));
     memset(player_controller, 0, sizeof(player_controller));
@@ -297,7 +290,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     Config.Mdec = 0;
     Config.Cdda = 0;
     Config.PsxAuto = 1;
-    Config.Cpu = CPU_INTERPRETER;
+    Config.Cpu = CPU_DYNAREC;
     Config.SpuUpdateFreq = SPU_UPDATE_FREQ_2;
     Config.ForcedXAUpdates = FORCED_XA_UPDATES_AUTO;
     Config.FrameLimit = 1;
@@ -316,6 +309,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     gpu_unai_config_ext.blending = 1;
     gpu_unai_config_ext.dithering = 0;
     gpu_unai_config_ext.ntsc_fix = 1;
+    gpu_unai_config_ext.pixel_skip = 1;
 
     sceIoRemove("psx_log.txt");
     psx_log("ISO: %s\n", iso_path);
@@ -330,7 +324,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
             int r_chk = CheckCdrom();
             int r_ld = LoadCdrom();
             psx_log("CheckCdrom() = %d | LoadCdrom() = %d | ID: %s\n", r_chk, r_ld, CdromId);
-            sceKernelDelayThread(1500000);
+            
             if (r_chk == 0 && r_ld == 0) {
                 LoadMcd(MCD1, McdPath1);
                 LoadMcd(MCD2, McdPath2);
@@ -341,15 +335,15 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
                 psx_log("Saiu de psxCpu->Execute()\n");
                 psx_vout_close();
             } else {
-                sceKernelDelayThread(2500000);
+                
             }
             ReleasePlugins();
         } else {
-            sceKernelDelayThread(2500000);
+            
         }
         psxShutdown();
     } else {
-        sceKernelDelayThread(2500000);
+        
     }
 
     hal_video_init();
