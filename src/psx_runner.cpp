@@ -134,9 +134,15 @@ static void psx_check_ram_trophies(void) {
 extern "C" {
 
 void update_window_size(int w, int h, bool ntsc_fix) {
+    // gpulib's vout_port.cpp renders into a fixed 320x240 frontend buffer.
+    // PS1 source modes (256/320/368/384/512/640 and 480-line interlace)
+    // are scaled or line-skipped before reaching SCREEN; they are not the
+    // destination buffer dimensions.
+    (void)w;
+    (void)h;
     (void)ntsc_fix;
-    SCREEN_WIDTH = (w > 0 && w <= 640) ? w : 320;
-    SCREEN_HEIGHT = (h > 0 && h <= 480) ? h : 240;
+    SCREEN_WIDTH = 320;
+    SCREEN_HEIGHT = 240;
     SCREEN = psx_raw_fb;
 }
 
@@ -152,11 +158,13 @@ void video_flip(void) {
     if (++flip_count <= 5) psx_log("video_flip #%d (%dx%d)\n", flip_count, SCREEN_WIDTH, SCREEN_HEIGHT);
     psx_check_ram_trophies();
 
-    int src_w = (SCREEN_WIDTH > 0 && SCREEN_WIDTH <= 640) ? SCREEN_WIDTH : 320;
-    int src_h = (SCREEN_HEIGHT > 0 && SCREEN_HEIGHT <= 480) ? SCREEN_HEIGHT : 240;
-    int cw = (src_w > 512) ? 512 : src_w;
-    int ch = (src_h > 512) ? 512 : src_h;
-    int tex_h = (ch > 256) ? 512 : 256;
+    // The gpulib video port writes a fixed 320x240 destination. Keep
+    // texture dimensions tied to that output, not to the PS1 source mode.
+    const int src_w = 320;
+    const int src_h = 240;
+    const int cw = src_w;
+    const int ch = src_h;
+    const int tex_h = 256;
 
     // The PS1 framebuffer is tightly packed using SCREEN_WIDTH as its stride.
     // PSP GU textures need a matching buffer stride, so repack each row into
@@ -339,7 +347,9 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     int r_init = psxInit();
     psx_log("psxInit() = %d\n", r_init);
     if (r_init == 0) {
-        SetupSound();
+        // LoadPlugins() initializes the SPU and SPUopen() owns audio
+        // backend startup. Calling SetupSound() here would initialize the
+        // PSP audio channel/thread twice.
         int r_plug = LoadPlugins();
         psx_log("LoadPlugins() = %d\n", r_plug);
         if (r_plug == 0) {
