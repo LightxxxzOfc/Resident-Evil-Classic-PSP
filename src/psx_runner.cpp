@@ -54,6 +54,18 @@ struct PsxVertex {
     short x, y, z;
 };
 
+static void psx_log(const char *fmt, ...) {
+    char buf[256];
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    SceUID fd = sceIoOpen("psx_log.txt", PSP_O_WRONLY | PSP_O_CREAT | PSP_O_APPEND, 0777);
+    if (fd >= 0) { sceIoWrite(fd, buf, n); sceIoClose(fd); }
+}
+
+static int flip_count = 0;
+
 static void psx_init_lut(void) {
     if (psx_lut_ok) return;
     for (int i = 0; i < 65536; i++) {
@@ -134,6 +146,7 @@ void video_clear_cache(void) {
 }
 
 void video_flip(void) {
+    if (++flip_count <= 5) psx_log("video_flip #%d (%dx%d)\n", flip_count, SCREEN_WIDTH, SCREEN_HEIGHT);
     psx_check_ram_trophies();
 
     int src_w = (SCREEN_WIDTH > 0) ? SCREEN_WIDTH : 320;
@@ -304,24 +317,28 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     gpu_unai_config_ext.dithering = 0;
     gpu_unai_config_ext.ntsc_fix = 1;
 
+    sceIoRemove("psx_log.txt");
+    psx_log("ISO: %s\n", iso_path);
     SetIsoFile(iso_path);
     int r_init = psxInit();
-    pspDebugScreenPrintf("psxInit() = %d\n", r_init);
+    psx_log("psxInit() = %d\n", r_init);
     if (r_init == 0) {
         int r_plug = LoadPlugins();
-        pspDebugScreenPrintf("LoadPlugins() = %d\n", r_plug);
+        psx_log("LoadPlugins() = %d\n", r_plug);
         if (r_plug == 0) {
             psxReset();
             int r_chk = CheckCdrom();
             int r_ld = LoadCdrom();
-            pspDebugScreenPrintf("CheckCdrom() = %d | LoadCdrom() = %d | ID: %s\n", r_chk, r_ld, CdromId);
+            psx_log("CheckCdrom() = %d | LoadCdrom() = %d | ID: %s\n", r_chk, r_ld, CdromId);
             sceKernelDelayThread(1500000);
             if (r_chk == 0 && r_ld == 0) {
                 LoadMcd(MCD1, McdPath1);
                 LoadMcd(MCD2, McdPath2);
                 psx_vout_open();
                 psx_emu_running = 1;
+                psx_log("Entrando em psxCpu->Execute()...\n");
                 psxCpu->Execute();
+                psx_log("Saiu de psxCpu->Execute()\n");
                 psx_vout_close();
             } else {
                 sceKernelDelayThread(2500000);
