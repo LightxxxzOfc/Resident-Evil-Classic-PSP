@@ -37,7 +37,7 @@ static void pspsnd_feed(void *data, int bytes) {
     }
 }
 
-void out_register_null(struct out_driver *drv) {
+void out_register_none(struct out_driver *drv) {
     drv->name = "psp";
     drv->init = pspsnd_init;
     drv->finish = pspsnd_finish;
