@@ -286,19 +286,19 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     Config.McdSlot1 = 1;
     Config.McdSlot2 = 2;
     Config.HLE = 1;
-    Config.Xa = 0;
+    Config.Xa = 1;
     Config.Mdec = 0;
-    Config.Cdda = 0;
+    Config.Cdda = 1;
     Config.PsxAuto = 1;
     Config.Cpu = CPU_DYNAREC;
     Config.SpuUpdateFreq = SPU_UPDATE_FREQ_2;
     Config.ForcedXAUpdates = FORCED_XA_UPDATES_AUTO;
-    Config.FrameLimit = 1;
-    Config.FrameSkip = FRAMESKIP_AUTO;
+    Config.FrameLimit = 0;
+    Config.FrameSkip = 1;
 
     spu_config.iHaveConfiguration = 1;
     spu_config.iUseReverb = 0;
-    spu_config.iUseInterpolation = 0;
+    spu_config.iUseInterpolation = 1;
     spu_config.iVolume = 1024;
     spu_config.iUseThread = 0;
     spu_config.iUseFixedUpdates = 1;
@@ -309,7 +309,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     gpu_unai_config_ext.blending = 1;
     gpu_unai_config_ext.dithering = 0;
     gpu_unai_config_ext.ntsc_fix = 1;
-    gpu_unai_config_ext.pixel_skip = 1;
+    gpu_unai_config_ext.pixel_skip = 0;
 
     sceIoRemove("psx_log.txt");
     psx_log("ISO: %s\n", iso_path);

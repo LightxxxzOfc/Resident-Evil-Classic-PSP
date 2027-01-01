@@ -32,7 +32,7 @@ cores/pcsx/src/spu/spu_pcsxrearmed/spu.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/dma.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/freeze.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/out.o \
-cores/pcsx/src/spu/spu_pcsxrearmed/nullsnd.o \
+cores/pcsx/src/spu/spu_pcsxrearmed/pspsnd.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/registers.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/adsr.o \
 cores/pcsx/src/spu/spu_pcsxrearmed/reverb.o \
