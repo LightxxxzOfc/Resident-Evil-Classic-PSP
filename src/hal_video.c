@@ -375,63 +375,128 @@ void hal_video_render_menu(int menu_idx, int active_game, int re2_sub_open, int 
     sceGuSwapBuffers();
 }
 
-static void gu_draw_cup(int x, int y, unsigned int col) {
-    gu_draw_rect(x + 3, y,      12, 9, col);
-    gu_draw_rect(x,     y + 1,   3, 5, col);
-    gu_draw_rect(x + 15, y + 1,  3, 5, col);
-    gu_draw_rect(x + 7, y + 9,   4, 5, col);
-    gu_draw_rect(x + 4, y + 14, 10, 3, col);
+static void gu_draw_ra_badge(int x, int y, int idx, int unlocked) {
+    unsigned int border = unlocked ? 0xFF00CCFF : 0xFF4A4A52;
+    unsigned int inner  = unlocked ? 0xFF282018 : 0xFF1A1A20;
+    unsigned int icon   = unlocked ? 0xFF33D7FF : 0xFF555560;
+    gu_draw_rect(x, y, 28, 28, border);
+    gu_draw_rect(x + 2, y + 2, 24, 24, inner);
+    if (!unlocked) {
+        gu_draw_rect(x + 10, y + 6, 8, 6, icon);
+        gu_draw_rect(x + 12, y + 8, 4, 4, inner);
+        gu_draw_rect(x + 8, y + 12, 12, 10, icon);
+        return;
+    }
+    int style = idx % 3;
+    if (style == 0) {
+        gu_draw_rect(x + 12, y + 5, 4, 18, icon);
+        gu_draw_rect(x + 5, y + 12, 18, 4, icon);
+        gu_draw_rect(x + 8, y + 8, 12, 12, 0xFF0088CC);
+        gu_draw_rect(x + 11, y + 11, 6, 6, 0xFFFFFFFF);
+    } else if (style == 1) {
+        gu_draw_rect(x + 12, y + 5, 4, 18, icon);
+        gu_draw_rect(x + 7, y + 10, 14, 4, icon);
+        gu_draw_rect(x + 9, y + 16, 10, 3, icon);
+    } else {
+        gu_draw_rect(x + 7, y + 6, 14, 10, icon);
+        gu_draw_rect(x + 5, y + 8, 2, 5, icon);
+        gu_draw_rect(x + 21, y + 8, 2, 5, icon);
+        gu_draw_rect(x + 12, y + 16, 4, 4, icon);
+        gu_draw_rect(x + 9, y + 20, 10, 3, icon);
+    }
 }
 
 void hal_video_render_trophies(int game, int selected) {
-    const int rows = 5;
-    int n = trophies_count(game);
-    if (n <= 0) n = 1;
+    const int rows = 4;
+    int total = trophies_count(game);
+    int unlocked = trophies_unlocked_count(game);
+    int n = (total > 0) ? total : 1;
+    int pct = (total > 0) ? (unlocked * 100) / total : 0;
+    int pts_have = unlocked * 25;
+    int pts_total = total * 25;
     int top = selected - rows / 2;
     if (top > n - rows) top = n - rows;
     if (top < 0) top = 0;
 
     sceGuStart(GU_DIRECT, gu_list);
-    sceGuClearColor(0xFF0E0506);
+    sceGuClearColor(0xFF14100E);
     sceGuClear(GU_COLOR_BUFFER_BIT);
     sceGuDisable(GU_ALPHA_TEST);
     sceGuDisable(GU_BLEND);
-const char* tab_names[3] = { "RESIDENT EVIL 1", "RESIDENT EVIL 2", "RESIDENT EVIL 3" };
-for (int t = 0; t < 3; t++) {
-int tx = 16 + t * 151;
-int is_cur = (t == game);
-gu_draw_rect(tx, 6, 146, 18, is_cur ? 0xFF2222AA : 0xFF1E1012);
-if (is_cur) gu_draw_rect(tx, 22, 146, 2, 0xFF4444FF);
-gu_draw_text(tx + 12, 11, tab_names[t], is_cur ? 0xFFFFFFFF : 0xFF887777);
+
+    const char* tab_names[3] = { "RESIDENT EVIL 1", "RESIDENT EVIL 2", "RESIDENT EVIL 3" };
+    for (int t = 0; t < 3; t++) {
+        int tx = 14 + t * 152;
+        int is_cur = (t == game);
+        gu_draw_rect(tx, 6, 148, 19, is_cur ? 0xFF3A281A : 0xFF1D1714);
+        if (is_cur) {
+            gu_draw_rect(tx, 6, 148, 2, 0xFF00CCFF);
+            gu_draw_rect(tx, 23, 148, 2, 0xFF00CCFF);
+        }
+        gu_draw_text(tx + 13, 11, tab_names[t], is_cur ? 0xFF33D7FF : 0xFF888890);
+    }
+
+    gu_draw_rect(14, 29, 452, 34, 0xFF221A16);
+    gu_draw_rect(14, 29, 452, 1, 0xFF665533);
+    gu_draw_rect(14, 62, 452, 1, 0xFF665533);
+
+    char line[80];
+    snprintf(line, sizeof(line), "CONQUISTAS: %d/%d (%d%%)   -   PONTOS RA: %d / %d",
+             unlocked, total, pct, pts_have, pts_total);
+    gu_draw_text(24, 34, line, 0xFFEEEEEE);
+
+    gu_draw_rect(24, 48, 432, 8, 0xFF120E0C);
+    int fill_w = (total > 0) ? (430 * unlocked) / total : 0;
+    if (fill_w > 0) {
+        gu_draw_rect(25, 49, fill_w, 6, (pct == 100) ? 0xFF33CC44 : 0xFF00B8EE);
+    }
+
+    for (int r = 0; r < rows && top + r < total; r++) {
+        int i = top + r;
+        int y = 68 + r * 45;
+        int sel = (i == selected);
+        const TrophyStamp* st = trophies_stamp(game, i);
+
+        gu_draw_rect(14, y, 444, 41, sel ? 0xFF362820 : 0xFF1E1815);
+        if (sel) {
+            gu_draw_rect(14, y, 444, 1, 0xFF00CCFF);
+            gu_draw_rect(14, y + 40, 444, 1, 0xFF00CCFF);
+            gu_draw_rect(14, y, 3, 41, 0xFF00CCFF);
+        }
+
+        gu_draw_ra_badge(22, y + 6, i, st->unlocked);
+
+        gu_draw_text(58, y + 5, trophies_title(game, i),
+                     st->unlocked ? 0xFF33D7FF : 0xFF9999A2);
+        gu_draw_text(58, y + 18, trophies_desc(game, i),
+                     st->unlocked ? 0xFFFFFFFF : 0xFF6E6E78);
+
+        if (st->unlocked) {
+            snprintf(line, sizeof(line), "Desbloqueado em %02d/%02d/%04d %02d:%02d",
+                     st->day, st->month, st->year, st->hour, st->minute);
+            gu_draw_text(58, y + 30, line, 0xFF66CC66);
+        } else {
+            gu_draw_text(58, y + 30, "Bloqueado - 25 Pontos RA", 0xFF55555E);
+        }
+    }
+
+    if (total > rows) {
+        gu_draw_rect(462, 68, 4, 176, 0xFF221A16);
+        int bar_h = (176 * rows) / total;
+        if (bar_h < 16) bar_h = 16;
+        int bar_y = 68 + ((176 - bar_h) * top) / (total - rows);
+        gu_draw_rect(462, bar_y, 4, bar_h, 0xFF00B8EE);
+    }
+
+    gu_draw_rect(0, 254, 480, 18, 0xFF0E0B0A);
+    gu_draw_text(14,  259, "[L / R] Alternar Jogo", 0xFF33D7FF);
+    gu_draw_text(210, 259, "[CIMA/BAIXO] Navegar", 0xFFCCCCCC);
+    gu_draw_text(395, 259, "[O] Voltar", 0xFFFFFFFF);
+    sceGuFinish();
+    sceGuSync(0, 0);
+    sceGuSwapBuffers();
 }
-char line[64];
-snprintf(line, sizeof(line), "[L / R] TROCAR JOGO    -    CONQUISTAS: %d / %d", trophies_unlocked_count(game), trophies_count(game));
-gu_draw_text_centered(28, line, 0xFFCCCCCC, 1, 1);
-for (int r = 0; r < rows && top + r < trophies_count(game); r++) {
-int i = top + r, y = 42 + r * 41;
-const TrophyStamp* st = trophies_stamp(game, i);
-gu_draw_rect(16, y, 448, 38, i == selected ? 0xFF3A161C : 0xFF1C0C0E);
-if (i == selected) gu_draw_rect(16, y, 3, 38, 0xFF3333FF);
-gu_draw_cup(28, y + 10, st->unlocked ? 0xFF3333FF : 0xFF48383A);
-if (st->unlocked) {
-gu_draw_text(56, y + 4, trophies_title(game, i), 0xFF5555FF);
-gu_draw_text(56, y + 16, trophies_desc(game, i), 0xFFFFFFFF);
-snprintf(line, sizeof(line), "Desbloqueado em %02d/%02d/%04d %02d:%02d",
-st->day, st->month, st->year, st->hour, st->minute);
-gu_draw_text(56, y + 27, line, 0xFFAAAAAA);
-} else {
-gu_draw_text(56, y + 7, trophies_title(game, i), 0xFF887777);
-gu_draw_text(56, y + 20, trophies_desc(game, i), 0xFF665555);
-}
-}
-gu_draw_rect(0, 254, 480, 18, 0xFF060304);
-gu_draw_text(14,  259, "[L / R] Sessao RE1/RE2/RE3", 0xFF5555FF);
-gu_draw_text(245, 259, "[CIMA/BAIXO] Lista", 0xFFCCCCCC);
-gu_draw_text(395, 259, "[O] Voltar", 0xFFFFFFFF);
-sceGuFinish();
-sceGuSync(0, 0);
-sceGuSwapBuffers();
-}
+
 void hal_video_render_credits(void) {
 sceGuStart(GU_DIRECT, gu_list);
 sceGuClearColor(0xFF0A0405);

@@ -72,35 +72,174 @@ static void unlock_trophy(int game, int idx, const char* title, const char* desc
     pop_t0 = (unsigned long long)sceKernelGetSystemTimeWide();
 }
 
-/* Desenha barra de notificacao direta no framebuffer do PSP durante o POPS */
-static void draw_popup_overlay(void) {
-    if (!pop_t0) return;
-    unsigned long long now = (unsigned long long)sceKernelGetSystemTimeWide();
-    if (now - pop_t0 > 4000000ULL) { pop_t0 = 0; return; }
+static uint16_t lut16[65536];
+static int lut_ready = 0;
 
+static inline int clamp255(int v) {
+    return (v < 0) ? 0 : ((v > 255) ? 255 : v);
+}
+
+static void boost_rgb(int r, int g, int b, int* ro, int* go, int* bo) {
+    /* +10% Contraste e +10% Brilho */
+    r = ((r - 128) * 110) / 100 + 128 + 14;
+    g = ((g - 128) * 110) / 100 + 128 + 14;
+    b = ((b - 128) * 110) / 100 + 128 + 14;
+    r = clamp255(r); g = clamp255(g); b = clamp255(b);
+    /* +20% Saturacao via luminancia */
+    int luma = (77 * r + 150 * g + 29 * b) >> 8;
+    *ro = clamp255(luma + ((r - luma) * 120) / 100);
+    *go = clamp255(luma + ((g - luma) * 120) / 100);
+    *bo = clamp255(luma + ((b - luma) * 120) / 100);
+}
+
+static void init_color_lut(void) {
+    if (lut_ready) return;
+    for (int i = 0; i < 65536; i++) {
+        int r5 = i & 0x1F;
+        int g5 = (i >> 5) & 0x1F;
+        int b5 = (i >> 10) & 0x1F;
+        int a1 = (i >> 15) & 0x01;
+        int ro, go, bo;
+        boost_rgb((r5 << 3) | (r5 >> 2), (g5 << 3) | (g5 >> 2), (b5 << 3) | (b5 >> 2), &ro, &go, &bo);
+        lut16[i] = (uint16_t)((a1 << 15) | ((bo >> 3) << 10) | ((go >> 3) << 5) | (ro >> 3));
+    }
+    lut_ready = 1;
+}
+
+static void apply_color_boost(void) {
+    if (!lut_ready) return;
     void* vram = NULL;
-    int bufferwidth = 512, pixelformat = 0, sync = 0;
-    if (sceDisplayGetFrameBuf(&vram, &bufferwidth, &pixelformat, &sync) < 0 || !vram) return;
+    int bw = 512, fmt = 0, sync = 0;
+    if (sceDisplayGetFrameBuf(&vram, &bw, &fmt, &sync) < 0 || !vram) return;
 
-    int x0 = 190, y0 = 10, w = 280, h = 34;
-    if (pixelformat == PSP_DISPLAY_PIXEL_FORMAT_8888) {
-        uint32_t* fb = (uint32_t*)((uintptr_t)vram | 0x40000000);
-        for (int y = y0; y < y0 + h; y++) {
-            for (int x = x0; x < x0 + w; x++) {
-                int border = (y == y0 || y == y0 + h - 1 || x == x0 || x == x0 + w - 1 || x < x0 + 4);
-                fb[y * bufferwidth + x] = border ? 0xFF2222EE : 0xEE100608;
+    if (fmt == PSP_DISPLAY_PIXEL_FORMAT_5551) {
+        uint16_t* fb = (uint16_t*)((uintptr_t)vram | 0x40000000);
+        for (int y = 0; y < 272; y++) {
+            uint16_t* row = fb + y * bw;
+            for (int x = 0; x < 480; x++) {
+                row[x] = lut16[row[x]];
             }
         }
-    } else {
-        uint16_t* fb = (uint16_t*)((uintptr_t)vram | 0x40000000);
-        for (int y = y0; y < y0 + h; y++) {
-            for (int x = x0; x < x0 + w; x++) {
-                int border = (y == y0 || y == y0 + h - 1 || x == x0 || x == x0 + w - 1 || x < x0 + 4);
-                fb[y * bufferwidth + x] = border ? 0x801F : 0x8402;
+    } else if (fmt == PSP_DISPLAY_PIXEL_FORMAT_8888) {
+        uint32_t* fb = (uint32_t*)((uintptr_t)vram | 0x40000000);
+        for (int y = 0; y < 272; y++) {
+            uint32_t* row = fb + y * bw;
+            for (int x = 0; x < 480; x++) {
+                uint32_t p = row[x];
+                int ro, go, bo;
+                boost_rgb(p & 0xFF, (p >> 8) & 0xFF, (p >> 16) & 0xFF, &ro, &go, &bo);
+                row[x] = (p & 0xFF000000U) | ((uint32_t)bo << 16) | ((uint32_t)go << 8) | (uint32_t)ro;
             }
         }
     }
 }
+
+static const uint8_t MINI_FONT[39][8] = {
+    {0x18,0x24,0x42,0x7E,0x42,0x42,0x42,0x00}, /* A */
+    {0x7C,0x42,0x42,0x7C,0x42,0x42,0x7C,0x00}, /* B */
+    {0x3C,0x42,0x40,0x40,0x40,0x42,0x3C,0x00}, /* C */
+    {0x78,0x44,0x42,0x42,0x42,0x44,0x78,0x00}, /* D */
+    {0x7E,0x40,0x40,0x78,0x40,0x40,0x7E,0x00}, /* E */
+    {0x7E,0x40,0x40,0x78,0x40,0x40,0x40,0x00}, /* F */
+    {0x3C,0x42,0x40,0x4E,0x42,0x42,0x3C,0x00}, /* G */
+    {0x42,0x42,0x42,0x7E,0x42,0x42,0x42,0x00}, /* H */
+    {0x3E,0x08,0x08,0x08,0x08,0x08,0x3E,0x00}, /* I */
+    {0x1F,0x04,0x04,0x04,0x44,0x44,0x38,0x00}, /* J */
+    {0x42,0x44,0x48,0x70,0x48,0x44,0x42,0x00}, /* K */
+    {0x40,0x40,0x40,0x40,0x40,0x40,0x7E,0x00}, /* L */
+    {0x42,0x66,0x5A,0x42,0x42,0x42,0x42,0x00}, /* M */
+    {0x42,0x62,0x52,0x4A,0x46,0x42,0x42,0x00}, /* N */
+    {0x3C,0x42,0x42,0x42,0x42,0x42,0x3C,0x00}, /* O */
+    {0x7C,0x42,0x42,0x7C,0x40,0x40,0x40,0x00}, /* P */
+    {0x3C,0x42,0x42,0x42,0x4A,0x44,0x3A,0x00}, /* Q */
+    {0x7C,0x42,0x42,0x7C,0x48,0x44,0x42,0x00}, /* R */
+    {0x3C,0x42,0x40,0x3C,0x02,0x42,0x3C,0x00}, /* S */
+    {0x7F,0x08,0x08,0x08,0x08,0x08,0x08,0x00}, /* T */
+    {0x42,0x42,0x42,0x42,0x42,0x42,0x3C,0x00}, /* U */
+    {0x42,0x42,0x42,0x42,0x24,0x24,0x18,0x00}, /* V */
+    {0x42,0x42,0x42,0x42,0x5A,0x66,0x42,0x00}, /* W */
+    {0x42,0x24,0x18,0x18,0x18,0x24,0x42,0x00}, /* X */
+    {0x41,0x22,0x14,0x08,0x08,0x08,0x08,0x00}, /* Y */
+    {0x7E,0x04,0x08,0x10,0x20,0x40,0x7E,0x00}, /* Z */
+    {0x3C,0x46,0x4A,0x52,0x62,0x42,0x3C,0x00}, /* 0 */
+    {0x08,0x18,0x28,0x08,0x08,0x08,0x3E,0x00}, /* 1 */
+    {0x3C,0x42,0x02,0x0C,0x30,0x40,0x7E,0x00}, /* 2 */
+    {0x3C,0x42,0x02,0x1C,0x02,0x42,0x3C,0x00}, /* 3 */
+    {0x04,0x0C,0x14,0x24,0x7E,0x04,0x04,0x00}, /* 4 */
+    {0x7E,0x40,0x7C,0x02,0x02,0x42,0x3C,0x00}, /* 5 */
+    {0x1C,0x20,0x40,0x7C,0x42,0x42,0x3C,0x00}, /* 6 */
+    {0x7E,0x02,0x04,0x08,0x10,0x10,0x10,0x00}, /* 7 */
+    {0x3C,0x42,0x42,0x3C,0x42,0x42,0x3C,0x00}, /* 8 */
+    {0x3C,0x42,0x42,0x3E,0x02,0x04,0x38,0x00}, /* 9 */
+    {0x00,0x18,0x18,0x00,0x18,0x18,0x00,0x00}, /* : */
+    {0x00,0x00,0x00,0x7E,0x00,0x00,0x00,0x00}, /* - */
+    {0x08,0x08,0x08,0x08,0x08,0x00,0x08,0x00}  /* ! */
+};
+
+static int glyph_idx(char c) {
+    if (c >= 'a' && c <= 'z') c -= 32;
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= '0' && c <= '9') return 26 + (c - '0');
+    if (c == ':') return 36;
+    if (c == '-') return 37;
+    if (c == '!') return 38;
+    return -1;
+}
+
+static void fb_put_px(void* vram, int bw, int fmt, int x, int y, uint32_t c32, uint16_t c16) {
+    if (fmt == PSP_DISPLAY_PIXEL_FORMAT_8888) {
+        ((uint32_t*)((uintptr_t)vram | 0x40000000))[y * bw + x] = c32;
+    } else {
+        ((uint16_t*)((uintptr_t)vram | 0x40000000))[y * bw + x] = c16;
+    }
+}
+
+static void fb_draw_str(void* vram, int bw, int fmt, int x, int y, const char* s, int max_c, uint32_t c32, uint16_t c16) {
+    for (int i = 0; s[i] && i < max_c; i++) {
+        int g = glyph_idx(s[i]);
+        if (g >= 0) {
+            for (int r = 0; r < 8; r++) {
+                uint8_t row = MINI_FONT[g][r];
+                for (int col = 0; col < 7; col++) {
+                    if (row & (0x80 >> col)) {
+                        fb_put_px(vram, bw, fmt, x + i * 7 + col, y + r, c32, c16);
+                    }
+                }
+            }
+        }
+    }
+}
+
+static void draw_popup_overlay(void) {
+    if (!pop_t0) return;
+    unsigned long long now = (unsigned long long)sceKernelGetSystemTimeWide();
+    if (now - pop_t0 > 4500000ULL) { pop_t0 = 0; return; }
+
+    void* vram = NULL;
+    int bw = 512, fmt = 0, sync = 0;
+    if (sceDisplayGetFrameBuf(&vram, &bw, &fmt, &sync) < 0 || !vram) return;
+
+    int x0 = 184, y0 = 10, w = 286, h = 38;
+    for (int y = y0; y < y0 + h; y++) {
+        for (int x = x0; x < x0 + w; x++) {
+            int b = (y == y0 || y == y0 + h - 1 || x == x0 || x == x0 + w - 1 || x < x0 + 3);
+            fb_put_px(vram, bw, fmt, x, y, b ? 0xFF00CCFF : 0xF014100E, b ? 0x833F : 0x8C65);
+        }
+    }
+    /* Badge dourado RA 24x24 */
+    for (int y = y0 + 7; y < y0 + 31; y++) {
+        for (int x = x0 + 9; x < x0 + 33; x++) {
+            int b = (y < y0 + 9 || y >= y0 + 29 || x < x0 + 11 || x >= x0 + 31);
+            int c = (y >= y0 + 14 && y < y0 + 24 && x >= x0 + 16 && x < x0 + 26);
+            uint32_t c32 = b ? 0xFF00CCFF : (c ? 0xFF33D7FF : 0xFF282018);
+            uint16_t c16 = b ? 0x833F : (c ? 0x9B7F : 0x98A5);
+            fb_put_px(vram, bw, fmt, x, y, c32, c16);
+        }
+    }
+    fb_draw_str(vram, bw, fmt, x0 + 40, y0 + 8,  pop_title, 34, 0xFF33D7FF, 0x9B7F);
+    fb_draw_str(vram, bw, fmt, x0 + 40, y0 + 21, pop_desc,  34, 0xFFFFFFFF, 0xFFFF);
+}
+
 
 /* Procura assinatura do disco PS1 na RAM do POPS (0x09000000..0x09200000) */
 static int detect_ps1_game(uintptr_t* ps1_ram_base) {
@@ -121,6 +260,7 @@ static int detect_ps1_game(uintptr_t* ps1_ram_base) {
 static int monitor_thread(SceSize args, void* argp) {
     (void)args; (void)argp;
     sceKernelDelayThread(4000000); /* Aguarda POPS inicializar */
+    init_color_lut();
     load_stamps();
 
     int game = -1;
@@ -179,6 +319,7 @@ static int monitor_thread(SceSize args, void* argp) {
             }
         }
 
+        apply_color_boost();
         draw_popup_overlay();
         sceDisplayWaitVblankStart();
     }
