@@ -61,8 +61,8 @@ static void unlock_trophy(int game, int idx, const char* title, const char* desc
         stamps[game][idx].month  = tm.month;
         stamps[game][idx].day    = tm.day;
         stamps[game][idx].hour   = tm.hour;
-        stamps[game][idx].minute = tm.minutes;
-        stamps[game][idx].second = tm.seconds;
+        stamps[game][idx].minute = tm.minute;
+        stamps[game][idx].second = tm.second;
     }
     stamps[game][idx].unlocked = 1;
     save_stamps();
