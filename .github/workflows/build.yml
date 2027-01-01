@@ -2,6 +2,10 @@ name: Build Resident Evil Classic Collection PSP
 
 on:
   push:
+    branches:
+      - main
+      - "fix/**"
+  pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 
@@ -15,9 +19,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build Portal EBOOT.PBP and Trophies PRX
+      - name: Verify PSP toolchain
         run: |
-          set -o pipefail; make -j$(nproc) 2>&1 | tee build.log || { grep -E 'error:|undefined reference' build.log | head -n 15 | sed 's/^/::error::/'; exit 1; }
+          echo "PSPDEV=$PSPDEV"
+          command -v psp-gcc
+          command -v psp-config
+          psp-gcc --version
+          psp-config --pspsdk-path
+
+      - name: Build EBOOT.PBP and Trophies PRX
+        run: |
+          set -o pipefail
+          make clean
+          make -j$(nproc) 2>&1 | tee build.log || { grep -E 'error:|undefined reference' build.log | head -n 30 | sed 's/^/::error::/'; exit 1; }
           make -C plugin -j$(nproc)
           mkdir -p release/PSP/GAME/ResidentEvilCollection/audio
           mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE1
