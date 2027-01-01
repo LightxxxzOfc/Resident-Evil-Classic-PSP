@@ -55,7 +55,7 @@ static void psx_init_lut(void) {
     psx_lut_ok = 1;
 }
 
-static void psx_vout_open(void) {
+static int psx_vout_open(void) {
     psx_init_lut();
     sceGuInit();
     sceGuStart(GU_DIRECT, psx_gu_list);
@@ -73,6 +73,7 @@ static void psx_vout_open(void) {
     sceGuSync(0, 0);
     sceDisplayWaitVblankStart();
     sceGuDisplay(GU_TRUE);
+    return 0;
 }
 
 static void psx_vout_set_mode(int w, int h, int raw_w, int raw_h, int bpp) {
@@ -244,8 +245,8 @@ int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
     cbs.pl_vout_set_mode = psx_vout_set_mode;
     cbs.pl_vout_flip = psx_vout_flip;
     cbs.pl_vout_close = psx_vout_close;
-    cbs.gpu_unai_lighting = 1;
-    cbs.gpu_unai_blending = 1;
+    cbs.gpu_unai.lighting = 1;
+    cbs.gpu_unai.blending = 1;
     GPUrearmedCallbacks(&cbs);
 
     SetIsoFile(iso_path);
