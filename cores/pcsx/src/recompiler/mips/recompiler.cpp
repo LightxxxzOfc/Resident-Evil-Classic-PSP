@@ -376,6 +376,7 @@ do { \
 
 #ifndef HAVE_MIPS32R2_CACHE_OPS
 #include <psputils.h>
+#define BCACHE 0
 #define cacheflush(addr, len, flags) do { sceKernelDcacheWritebackInvalidateAll(); sceKernelIcacheInvalidateAll(); } while(0)
 #endif
 
