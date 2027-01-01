@@ -15,15 +15,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build EBOOT.PBP
+      - name: Build Portal EBOOT.PBP and Trophies PRX
         run: |
           make -j$(nproc)
+          make -C plugin -j$(nproc)
           mkdir -p release/PSP/GAME/ResidentEvilCollection/audio
           mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE1
           mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE2_LEON
           mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE2_CLAIRE
           mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE3
+          mkdir -p release/seplugins
           cp EBOOT.PBP release/PSP/GAME/ResidentEvilCollection/
+          cp plugin/re_trophies.prx release/seplugins/
           cp audio_psp/theme_re.wav release/PSP/GAME/ResidentEvilCollection/audio/ 2>/dev/null || true
 
       - name: Upload EBOOT Artifact

@@ -293,7 +293,7 @@ void hal_video_render_menu(int menu_idx, int active_game, int re2_sub_open, int 
     for (int g = 0; g < 3; g++) {
         int is_sel = (menu_idx == g);
         int lw = is_sel ? 164 : 136;
-        int lh = is_sel ? 44  : 36;
+        int lh = (g == 2) ? (is_sel ? 56 : 46) : (is_sel ? 44 : 36);
         int lx = is_sel ? 24  : 36;
         int ly = logo_y[g] + (is_sel ? 0 : 4);
 
@@ -363,9 +363,10 @@ void hal_video_render_menu(int menu_idx, int active_game, int re2_sub_open, int 
     }
 
     if (status_msg && status_msg[0] != 0) {
-        gu_draw_rect(40, 232, 400, 18, 0xEE180808);
-        gu_draw_rect(40, 232, 400, 1, 0xFF3333EE);
-        gu_draw_text_centered(237, status_msg, 0xFFFFFFFF, 1, 1);
+        gu_draw_rect(60, 118, 360, 32, 0xF0120608);
+        gu_draw_rect(60, 118, 360, 2, 0xFF3333EE);
+        gu_draw_rect(60, 148, 360, 2, 0xFF3333EE);
+        gu_draw_text_centered(130, status_msg, 0xFFFFFFFF, 1, 1);
     }
 
     sceGuDisable(GU_BLEND);
