@@ -1,0 +1,16 @@
+#ifndef HAL_VIDEO_H
+#define HAL_VIDEO_H
+
+#include <stdint.h>
+
+void hal_video_init(void);
+void hal_video_shutdown(void);
+void hal_video_free_title(void);
+void hal_video_render_warning(float alpha);
+void hal_video_render_fan_disclaimer(float alpha);
+void hal_video_render_title(int timer);
+void hal_video_render_menu(int menu_idx, int active_game, int re2_sub_open, int re2_char_idx, float bg_fade, const char* status_msg);
+void hal_video_render_trophies(int game, int selected);
+void hal_video_render_credits(void);
+
+#endif

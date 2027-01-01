@@ -1,0 +1,77 @@
+================================================================================
+CONTEXTO COMPLETO DO PROJETO — CONTINUACAO DE DESENVOLVIMENTO
+PROJETO: Castlevania Advance Collection — PSP Edition (v1.0.0)
+REPOSITORIO GITHUB: LightxxxzOfc/Castlevania-Advance-PSP (Publico)
+ULTIMO COMMIT LOCAL: be771cc
+================================================================================
+
+1. VISAO GERAL E ARQUITETURA
+- Port/coletanea nativa em C (PSPSDK / sceGu / sceAudio / sceCtrl / sceRtc / sceUtilitySavedata)
+  reunindo os 3 Castlevanias de GBA no PlayStation Portable.
+- Motor emulador: libretro/TempGBA-libretro compilado estaticamente (STATIC_LINKING=1)
+  dentro do container Docker pspdev/pspdev:latest via GitHub Actions (.github/workflows/build.yml).
+- Hardware alvo obrigatorio: PSP-1000 (32 MB RAM), PSP-2000, PSP-3000, PSP Go (64 MB RAM) em
+  CFW 6.60/6.61 (PRO, ARK-4, LME, ME) e emulador PPSSPP (v1.20.0+).
+- Diretorio de instalacao no console/emulador: PSP/GAME/CastlevaniaAdv/
+  * EBOOT.PBP (com ICON0.PNG 144x80, PIC1.PNG 480x272 e PSP_EBOOT_TITLE embutidos)
+  * roms/cotm.gba (Circle of the Moon — Code: AAMP)
+  * roms/hod.gba  (Harmony of Dissonance — USA limpa — Code: ACHE)
+  * roms/aos.gba  (Aria of Sorrow — Code: A2CP)
+  * roms/gba_bios.bin (BIOS original GBA 16 KB — obrigatoria, fora do Git)
+  * roms/game_config.txt (mapeamento sram_32k para ACTE, AAME, ACHE, ACHP, A2BE, A2CE)
+  * saves/ (saves nativos .srm por jogo + save de sistema sceUtilitySavedata)
+  * audio/ (theme_awake.wav e title_anim.bin)
+
+2. FUNCIONALIDADES JA IMPLEMENTADAS E FUNCIONANDO 100% (NAO QUEBRAR)
+- Menu Carrossel Nativo, Tela de Aviso, Tela Titulo Animada e BGM.
+- Identidade oficial no XMB: ICON0.PNG (144x80) e PIC1.PNG (480x272) gerados em assets/ e
+  embutidos no EBOOT.PBP via Makefile.
+- Mapeamento de Controles (src/hal_input.c):
+  * Cruz (X) = GBA A (Pular)
+  * Circulo (O) = GBA B (Atacar)
+  * START + SELECT = Abre menu de pausa perguntando se deseja voltar ao Menu Carrossel.
+- Sistema de Trofeus em Tempo Real (src/trophies.c + src/hal_video.c):
+  * Leitura da EWRAM ao vivo para desbloquear conquistas em portugues, com banner opaco no
+    topo da tela, data/hora via RTC do PSP e galeria dedicada no menu.
+- HUD Inteligente de Drops em Portugues:
+  * Aria of Sorrow: mostra cor da alma + "???" antes de obter; nome + quantidade depois.
+  * Circle of the Moon: mostra qual Carta DSS o inimigo derrotado dropa.
+- Graficos & Cores (src/hal_video.c):
+  * LUT pre-calculada (color_lut5551) com gama 1.16, saturacao +18% e brilho maximo 96% em
+    passe unico GU_NEAREST (60 FPS).
+- Audio & Estabilidade (src/hal_audio.c + src/gba_runner.c):
+  * Ring-buffer NBUF 8, filtro passa-baixa na reamostragem, clock PSP em 333 MHz.
+  * Aria of Sorrow e Circle of the Moon rodando 100% estaveis sem crashes.
+- GitHub & Release:
+  * Repositorio publico organizado, README.md v1.0.0 completo, builds antigas limpas e
+    Release v1.0.0 publicada com Castlevania_Advance_Collection_PSP_v1.0.0.zip (sem BIOS).
+
+3. PROBLEMA ATUAL EM ABERTO (PONTO EXATO DE CONTINUACAO)
+- Bug: Crash fatal APENAS no Castlevania: Harmony of Dissonance ao confirmar "Novo Jogo" /
+  selecionar slot ("JOGO1").
+- Mensagem do PPSSPP: "Invalid Memory Access: Read Word at 000006b6 (sz: 4)".
+- Ocorre identicamente tanto na ROM USA limpa (ACHE) quanto na EUR (ACHP).
+- O que ja foi tentado e descartado:
+  * Remover limite de 2MB em map_jit_block (src/gpsp_psp_stubs.c).
+  * Compilar core TempGBA com -O1 -fno-omit-frame-pointer -fno-strict-aliasing.
+  * Proteger READ_RAM / READ_GAMEPAK contra pagina NULL e espelhar 8MB->32MB (revertido).
+  * Remover boot-skip artificial e opcoes inexistentes (tempgba_dynarec).
+- PROXIMO PASSO IMEDIATO NO NOVO CHAT:
+  * O workflow (.github/workflows/build.yml) ja foi atualizado para exportar o arquivo de
+    simbolos CastlevaniaAdv.elf (salvo em ~/Castlevania-Advance-PSP/CastlevaniaAdv.elf).
+  * Precisamos:
+    1) Ler o endereco PC exato exibido na tela roxa do crash atual do Harmony of Dissonance.
+    2) Rodar psp-addr2line (ou objdump no container/Termux) sobre o CastlevaniaAdv.elf para
+       descobrir a funcao e a linha exata do codigo C/assembly que esta lendo 0x000006b6.
+    3) Corrigir a causa raiz no TempGBA (tools/patch_core.sh) ou frontend, compilar,
+       atualizar o EBOOT.PBP no celular e subir o ZIP atualizado na Release v1.0.0.
+    4) Resolver eventuais engasgos residuais durante gravacao de tela em 720p.
+
+4. HISTORICO RECENTE DE COMMITS
+be771cc Fix: revert gamepak mirror, export debug ELF and clean unused dynarec option
+a31c454 Fix: mirror 8MB gamepak across 0x08-0x0E window to fix HoD crash
+8963885 Fix: guard READ_RAM and READ_GAMEPAK against NULL page dereference (fixes HoD crash at 0x000006b6)
+2637a9c feat: vivid balanced color grading LUT, clean USA ROMs support & remove boot-skip
+b73ca58 Fix: add game_config.txt (AAME/ACHP/A2CE) and persistent .srm saves to fix HoD crash
+f7e92c8 Fix: remove 2MB JIT truncation causing HoD/AoS crash, expand audio ring-buffer & enable HoD boot-skip
+================================================================================

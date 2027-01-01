@@ -1,0 +1,14 @@
+*.o
+*.elf
+*.sfx
+*.prx
+EBOOT.PBP
+PARAM.SFO
+release/
+tmp_release/
+games/
+*.iso
+*.bin
+*.cue
+*.pbp
+*.PBP

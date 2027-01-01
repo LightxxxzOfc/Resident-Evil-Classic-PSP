@@ -1,0 +1,33 @@
+name: Build Resident Evil Classic Collection PSP
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build EBOOT.PBP
+        run: |
+          make -j$(nproc)
+          mkdir -p release/PSP/GAME/ResidentEvilCollection/audio
+          mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE1
+          mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE2_LEON
+          mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE2_CLAIRE
+          mkdir -p release/PSP/GAME/ResidentEvilCollection/games/RE3
+          cp EBOOT.PBP release/PSP/GAME/ResidentEvilCollection/
+          cp audio_psp/theme_re.wav release/PSP/GAME/ResidentEvilCollection/audio/ 2>/dev/null || true
+
+      - name: Upload EBOOT Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Resident_Evil_Classic_Collection_PSP
+          path: release/

@@ -1,0 +1,51 @@
+[ARQUIVOS/OK] EBOOT.PBP (2176236 bytes)
+[ARQUIVOS/OK] roms/gba_bios.bin (16384 bytes)
+[ARQUIVOS/OK] roms/cotm.gba (8388608 bytes)
+[ARQUIVOS/OK] roms/hod.gba (8388608 bytes)
+[ARQUIVOS/OK] roms/aos.gba (8388608 bytes)
+[ARQUIVOS/OK] roms/game_config.txt (647 bytes)
+[BIOS/OK] BIOS oficial Nintendo verificada (MD5 valido)
+[ROM/OK] cotm.gba -> Codigo 'AAMP' mapeado em game_config.txt
+[ROM/OK] hod.gba -> Codigo 'ACHE' mapeado em game_config.txt
+[ROM/OK] aos.gba -> Codigo 'A2CE' mapeado em game_config.txt
+[MEMORIA/RISCO] src/gpsp_psp_stubs.c:8 alocacao sem checagem imediata de ponteiro NULL: void* p = memalign(64, size);
+[AUDIO/PERF] src/hal_audio.c:35 delay alto (1000 us) pode causar engasgos no loop principal
+[VIDEO/CONFLITO] src/hal_video.c:175 ativa GU_BLEND sem definir sceGuBlendFunc proximo (herda modo anterior!)
+[VIDEO/PERF] src/hal_video.c:201 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/PERF] src/hal_video.c:207 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/CONFLITO] src/hal_video.c:216 ativa GU_BLEND sem definir sceGuBlendFunc proximo (herda modo anterior!)
+[VIDEO/PERF] src/hal_video.c:228 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/CONFLITO] src/hal_video.c:236 ativa GU_BLEND sem definir sceGuBlendFunc proximo (herda modo anterior!)
+[VIDEO/PERF] src/hal_video.c:254 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/CONFLITO] src/hal_video.c:298 ativa GU_BLEND sem definir sceGuBlendFunc proximo (herda modo anterior!)
+[VIDEO/PERF] src/hal_video.c:304 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/CONFLITO] src/hal_video.c:318 ativa GU_BLEND sem definir sceGuBlendFunc proximo (herda modo anterior!)
+[VIDEO/CONFLITO] src/hal_video.c:366 ativa GU_BLEND sem definir sceGuBlendFunc proximo (herda modo anterior!)
+[VIDEO/PERF] src/hal_video.c:380 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/PERF] src/hal_video.c:488 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[VIDEO/PERF] src/hal_video.c:515 usa sceGuSync(0, 0) bloqueante (pode causar engasgos ao gravar tela)
+[AUDIO/PERF] src/main.c:143 delay alto (200000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:57 delay alto (10000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:63 delay alto (100000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:67 delay alto (10000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:71 delay alto (5000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:114 delay alto (10000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:118 delay alto (10000 us) pode causar engasgos no loop principal
+[AUDIO/PERF] src/menu_bgm.c:162 delay alto (10000 us) pode causar engasgos no loop principal
+[SEGURANCA/BUG] src/psp_sys_save.c:31 funcao insegura sem limite de buffer: strcpy(param.gameName, "CASTLEADV");
+[SEGURANCA/BUG] src/psp_sys_save.c:32 funcao insegura sem limite de buffer: strcpy(param.saveName, "CFG0");
+[SEGURANCA/BUG] src/psp_sys_save.c:33 funcao insegura sem limite de buffer: strcpy(param.fileName, "CONFIG.BIN");
+[SEGURANCA/BUG] src/psp_sys_save.c:41 funcao insegura sem limite de buffer: strcpy(param.sfoParam.title, "Castlevania Advance Collection");
+[SEGURANCA/BUG] src/psp_sys_save.c:42 funcao insegura sem limite de buffer: strcpy(param.sfoParam.savedataTitle, "Configuracao Global de Tela");
+[SEGURANCA/BUG] src/psp_sys_save.c:43 funcao insegura sem limite de buffer: strcpy(param.sfoParam.detail, "Preferencia de proporcao (4:3 / 16:9) para os 3 jogos.");
+[MEMORIA/RISCO] src/rom_guard.c:10 alocacao sem checagem imediata de ponteiro NULL: extern void* __real_malloc(size_t);
+[MEMORIA/RISCO] src/rom_guard.c:20 alocacao sem checagem imediata de ponteiro NULL: void* __wrap_malloc(size_t n) { return check(__real_malloc(n), n); }
+[MEMORIA/RISCO] src/rom_guard.c:30 alocacao sem checagem imediata de ponteiro NULL: void* p = check(memalign(64, n), n);
+[MEMORIA/RISCO] src/rom_loader.c:37 alocacao sem checagem imediata de ponteiro NULL: while (n < 160 && (b[n] = malloc(256 * 1024)) != NULL) n++;
+[BUILD/CONFLITO] Existem multiplos comandos 'make -C' em tools/patch_core.sh!
+[GIT/PENDENTE] Arquivos locais modificados/nao enviados:
+M README.md
+ M make_title_stream.py
+ M roms_psp/game_config.txt
+?? make_title_from_video.py
+?? make_title_hd.py
