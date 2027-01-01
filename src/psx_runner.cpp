@@ -31,6 +31,7 @@ static int psx_lut_ok = 0;
 static volatile int psx_emu_running = 0;
 static int cur_psx_game = 0;
 
+struct ps1_controller player_controller[2];
 unsigned short *SCREEN = psx_tex_buf;
 int SCREEN_WIDTH = 320;
 int SCREEN_HEIGHT = 240;
@@ -250,6 +251,12 @@ int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
     psx_vout_open();
 
     memset(&Config, 0, sizeof(Config));
+    memset(player_controller, 0, sizeof(player_controller));
+    player_controller[0].id = 0x41;
+    player_controller[0].joy_left_ax0 = 127;
+    player_controller[0].joy_left_ax1 = 127;
+    player_controller[0].joy_right_ax0 = 127;
+    player_controller[0].joy_right_ax1 = 127;
     sceIoMkdir("saves", 0777);
     Config.McdSlot1 = 1;
     Config.McdSlot2 = 2;
