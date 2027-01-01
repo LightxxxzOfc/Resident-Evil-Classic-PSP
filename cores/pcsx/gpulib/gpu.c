@@ -1,3 +1,4 @@
+#include "psemu_plugin_defs.h"
 /*
  * (C) Gražvydas "notaz" Ignotas, 2011-2012
  *
