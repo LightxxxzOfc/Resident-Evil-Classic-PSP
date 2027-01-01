@@ -11,13 +11,6 @@ enum {
     C_MANUAL
 };
 
-enum {
-    PGS_VRAM_TRANSFER_START = 0,
-    PGS_VRAM_TRANSFER_END,
-    PGS_PRIMITIVE_START,
-    PGS_PRIMITIVE_END
-};
-
 struct rearmed_cbs {
     void (*pl_vout_open)(void);
     void (*pl_vout_set_mode)(int w, int h, int raw_w, int raw_h, int bpp);
