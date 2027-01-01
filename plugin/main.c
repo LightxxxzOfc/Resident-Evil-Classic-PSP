@@ -110,7 +110,7 @@ static void apply_color_boost(void) {
     if (!lut_ready) return;
     void* vram = NULL;
     int bw = 512, fmt = 0, sync = 0;
-    if (sceDisplayGetFrameBuf(&vram, &bw, &fmt, &sync) < 0 || !vram) return;
+    if (sceDisplayGetFrameBuf(&vram, &bw, &fmt, PSP_DISPLAY_SETBUF_NEXTFRAME) < 0 || !vram) return;
 
     if (fmt == PSP_DISPLAY_PIXEL_FORMAT_5551) {
         uint16_t* fb = (uint16_t*)((uintptr_t)vram | 0x40000000);
@@ -217,7 +217,7 @@ static void draw_popup_overlay(void) {
 
     void* vram = NULL;
     int bw = 512, fmt = 0, sync = 0;
-    if (sceDisplayGetFrameBuf(&vram, &bw, &fmt, &sync) < 0 || !vram) return;
+    if (sceDisplayGetFrameBuf(&vram, &bw, &fmt, PSP_DISPLAY_SETBUF_NEXTFRAME) < 0 || !vram) return;
 
     int x0 = 184, y0 = 10, w = 286, h = 38;
     for (int y = y0; y < y0 + h; y++) {
