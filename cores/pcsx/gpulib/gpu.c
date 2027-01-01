@@ -15,9 +15,9 @@
 #include "gpu.h"
 #include "gpu_timing.h"
 #include "gpu_async.h"
-#include "../../libpcsxcore/gpu.h" // meh
-#include "../../frontend/plugin_lib.h"
-#include "../../include/compiler_features.h"
+#include "gpu.h" // meh
+#include "plugin_lib.h"
+#include "compiler_features.h"
 
 #ifndef ARRAY_SIZE
 #define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))

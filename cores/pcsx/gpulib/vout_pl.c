@@ -11,7 +11,7 @@
 
 #include <string.h>
 #include "gpu.h"
-#include "../../frontend/plugin_lib.h"
+#include "plugin_lib.h"
 
 static const struct rearmed_cbs *cbs;
 

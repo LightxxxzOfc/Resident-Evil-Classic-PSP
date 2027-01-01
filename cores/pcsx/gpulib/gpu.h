@@ -13,7 +13,7 @@
 
 #include <stdint.h>
 #include <string.h>
-#include "../../include/compiler_features.h"
+#include "compiler_features.h"
 
 //#define RAW_FB_DISPLAY
 

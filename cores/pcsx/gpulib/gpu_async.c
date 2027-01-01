@@ -14,9 +14,9 @@
 #include "gpu.h"
 #include "gpu_async.h"
 #include "gpu_timing.h"
-#include "../../include/arm_features.h"
-#include "../../include/compiler_features.h"
-#include "../../frontend/pcsxr-threads.h"
+#include "arm_features.h"
+#include "compiler_features.h"
+#include "pcsxr-threads.h"
 
 //#define agpu_log gpu_log
 #define agpu_log(...)
