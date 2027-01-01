@@ -26,7 +26,9 @@
 #include <string.h>
 #include "arm_features.h"
 #include "../gpulib/gpu.h"
+#ifndef GPU_UNAI_NO_OLD
 #include "old/if.h"
+#endif
 
 //#include "port.h"
 #include "gpu_unai.h"
