@@ -19,7 +19,7 @@ struct SceKernelLoadExecVSHParam {
     u32 unk5;
 };
 
-int sceKernelLoadExecVSHMs1(const char *file, struct SceKernelLoadExecVSHParam *param);
+int vshKernelLoadExecVSHMs1(const char *file, struct SceKernelLoadExecVSHParam *param);
 
 static const char* REL_PATHS[4] = {
     "games/RE1/EBOOT.PBP",
@@ -71,6 +71,6 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     param.argp = (void*)full_path;
     param.key = "pops";
 
-    sceKernelLoadExecVSHMs1(full_path, &param);
+    vshKernelLoadExecVSHMs1(full_path, &param);
     return 0;
 }
