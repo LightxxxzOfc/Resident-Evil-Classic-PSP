@@ -236,14 +236,12 @@ static const char* DISC_ALT[4] = {
     "discs/RE1.bin", "discs/RE2_LEON.bin", "discs/RE2_CLAIRE.bin", "discs/RE3.bin"
 };
 
-extern "C" #include <sys/resource.h>
-extern "C" int getrusage(int who, struct rusage *usage) {
-    (void)who;
-    if (usage) memset(usage, 0, sizeof(*usage));
+extern "C" int getrusage(int who, void *usage) {
+    (void)who; (void)usage;
     return 0;
 }
 
-int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
+extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size) {
     if (game_slot < 0 || game_slot > 3) return -1;
     const char *iso_path = NULL;
     SceUID fd = sceIoOpen(DISC_NAMES[game_slot], PSP_O_RDONLY, 0777);
