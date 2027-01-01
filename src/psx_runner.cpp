@@ -254,7 +254,7 @@ int getrusage(int who, void *usage) {
 } // extern "C"
 
 static const char* DISC_NAMES[4] = {
-    "games/RE1/EBOOT.PBP", "games/RE2_LEON/EBOOT.PBP", "games/RE2_CLAIRE/EBOOT.PBP", "games/RE3/EBOOT.PBP"
+    "discs/RE1.cue", "discs/RE2_LEON.cue", "discs/RE2_CLAIRE.cue", "discs/RE3.cue"
 };
 static const char* DISC_ALT[4] = {
     "discs/RE1.bin", "discs/RE2_LEON.bin", "discs/RE2_CLAIRE.bin", "discs/RE3.bin"
