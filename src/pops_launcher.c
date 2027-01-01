@@ -20,7 +20,6 @@ struct SceKernelLoadExecVSHParam {
 };
 
 int vshKernelLoadExecVSHMs2(const char *file, struct SceKernelLoadExecVSHParam *param);
-int vshKernelLoadExecVSHMs4(const char *file, struct SceKernelLoadExecVSHParam *param);
 
 static const char* REL_PATHS[4] = {
     "games/RE1/EBOOT.PBP",
@@ -72,11 +71,7 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     param.key = "pops";
 
     int ret = -1;
-    if (strncmp(full_path, "ef0:", 4) == 0) {
-        ret = vshKernelLoadExecVSHMs4(full_path, &param);
-    } else {
-        ret = vshKernelLoadExecVSHMs2(full_path, &param);
-    }
+    ret = vshKernelLoadExecVSHMs2(full_path, &param);
 
     /* Fallback para PPSSPP caso VSH Bridge retorne erro */
     if (ret < 0) {
