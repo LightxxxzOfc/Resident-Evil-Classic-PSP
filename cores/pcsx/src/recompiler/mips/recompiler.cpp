@@ -375,7 +375,8 @@ do { \
 #include "opcodes.h"
 
 #ifndef HAVE_MIPS32R2_CACHE_OPS
-#include <sys/cachectl.h>
+#include <psputils.h>
+#define cacheflush(addr, len, flags) do { sceKernelDcacheWritebackInvalidateAll(); sceKernelIcacheInvalidateAll(); } while(0)
 #endif
 
 static inline void clear_insn_cache(void *start, void *end, int flags)
