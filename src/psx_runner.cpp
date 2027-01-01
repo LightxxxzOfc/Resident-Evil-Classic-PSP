@@ -241,6 +241,7 @@ void SysPrintf(const char *fmt, ...) { (void)fmt; }
 void SysMessage(const char *fmt, ...) { (void)fmt; }
 void SysRunGui(void) { psx_emu_running = 0; }
 void set_cdrom_name(const char *filepath) { (void)filepath; }
+void SetupSound(void);
 
 int getrusage(int who, void *usage) {
     (void)who; (void)usage;
@@ -306,6 +307,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     Config.FrameSkip = 1;
 
     spu_config.iHaveConfiguration = 1;
+    spu_config.iDisabled = 0;
     spu_config.iUseReverb = 0;
     spu_config.iUseInterpolation = 0;
     spu_config.iVolume = 1024;
@@ -326,6 +328,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     int r_init = psxInit();
     psx_log("psxInit() = %d\n", r_init);
     if (r_init == 0) {
+        SetupSound();
         int r_plug = LoadPlugins();
         psx_log("LoadPlugins() = %d\n", r_plug);
         if (r_plug == 0) {

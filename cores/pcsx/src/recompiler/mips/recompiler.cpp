@@ -78,7 +78,7 @@
 #define USE_CONST_FUZZY_ADDRESSES
 
 /* Generate inline memory access or call psxMemRead/Write C functions */
-#define USE_DIRECT_MEM_ACCESS
+//#define USE_DIRECT_MEM_ACCESS
 
 /* Virtual memory mapping options: */
 #if defined(SHMEM_MIRRORING) || defined(TMPFS_MIRRORING)
