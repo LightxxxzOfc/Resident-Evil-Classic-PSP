@@ -2,6 +2,7 @@
 #include <pspdisplay.h>
 #include <stdio.h>
 #include <string.h>
+#include <setjmp.h>
 
 extern "C" {
 #include "emu_runner.h"
@@ -12,7 +13,6 @@ extern "C" {
 #include "aspect_cfg.h"
 }
 
-#undef PSP
 #include "core/port/sdl/port.h"
 #include "core/r3000a.h"
 #include "core/plugins.h"
@@ -26,6 +26,8 @@ int config_override_enabled = 0, config_override_active = 0;
 struct ps1_controller player_controller[2];
 
 static unsigned short __attribute__((aligned(64))) emu_fb[512 * 512];
+static jmp_buf emu_exit_jmp;
+static int emu_jmp_ready = 0;
 static char current_bios[256] = "HLE", current_iso[256] = "";
 static uint16_t pad_state_psx = 0xFFFF;
 
@@ -77,7 +79,10 @@ void pad_update(void) {
             if (jp & (GBA_KEY_LEFT | GBA_KEY_RIGHT)) sel_yes ^= 1;
             if (jp & GBA_KEY_B) break;
             if (jp & GBA_KEY_A) {
-                if (sel_yes) stop = 1;
+                if (sel_yes && emu_jmp_ready) {
+                    emu_jmp_ready = 0;
+                    longjmp(emu_exit_jmp, 1);
+                }
                 break;
             }
             hal_video_render_pause_dialog(sel_yes);
@@ -147,8 +152,11 @@ int emu_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     psxReset();
     CheckCdrom();
     LoadCdrom();
-    stop = 0;
-    psxCpu->Execute();
+    if (setjmp(emu_exit_jmp) == 0) {
+        emu_jmp_ready = 1;
+        psxCpu->Execute();
+    }
+    emu_jmp_ready = 0;
     ReleasePlugins();
     psxShutdown();
     aspect_cfg_set_locked(0);

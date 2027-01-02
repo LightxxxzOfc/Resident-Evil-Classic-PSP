@@ -27,8 +27,8 @@ COMMON_DEFS = -D_PSP_FW_VERSION=660 -UPSP -UPSP -DHAVE_PSP -DINLINE="static __in
               -DXA_HACK -DGPU_UNAI -DUSE_GPULIB -DUSE_BGR15 -DSPU_PCSXREARMED \
               -D__mips__ -DCPU_DYNAREC
 
-CFLAGS = -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -std=gnu99
-CXXFLAGS = -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -fno-exceptions -fno-rtti
+CFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -std=gnu99
+CXXFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -fno-exceptions -fno-rtti
 ASFLAGS = $(CFLAGS)
 
 LIBDIR =
