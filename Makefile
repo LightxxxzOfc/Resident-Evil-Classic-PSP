@@ -25,7 +25,7 @@ INCDIR = src src/core src/core/port/sdl src/core/gpu/gpu_unai src/core/spu/spu_p
 
 COMMON_DEFS = -D_PSP_FW_VERSION=660 -UPSP -UPSP -DHAVE_PSP -DINLINE="static __inline__" \
               -DXA_HACK -DGPU_UNAI -DUSE_GPULIB -DUSE_BGR15 -DSPU_PCSXREARMED \
-              -D__mips__ -DCPU_DYNAREC
+              -D__mips__ 
 
 CFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -std=gnu99
 CXXFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -fno-exceptions -fno-rtti
