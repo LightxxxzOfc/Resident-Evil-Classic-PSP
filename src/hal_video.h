@@ -17,4 +17,6 @@ void hal_video_render_detect(int progress, const char* mode_lbl, const char* eng
 void hal_video_init_psx_lut(void);
 void hal_video_blit_psx_frame(const uint16_t* vram_rgb555, int width, int height);
 
+void hal_video_blit_psx_frame_ex(const uint16_t* vram_rgb555, int width, int height, int aspect_4_3);
+void hal_video_render_pause_dialog(int sel_yes);
 #endif

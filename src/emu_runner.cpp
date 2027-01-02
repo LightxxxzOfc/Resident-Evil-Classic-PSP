@@ -38,7 +38,7 @@ static int file_exists_psp(const char* path) {
     SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0777);
     if (fd >= 0) { sceIoClose(fd); return 1; }
     return 0;
-}
+
 
 // C++ linkage
 int path_file_exists(const char *path) { return file_exists_psp(path); }
@@ -134,8 +134,6 @@ int emu_launch_game(int game_slot, char* status_msg, size_t msg_size) {
         if (file_exists_psp(bios_list[b])) { strncpy(Config.Bios, bios_list[b], sizeof(Config.Bios)-1); Config.HLE = 0; break; }
     }
     strncpy(Config.BiosDir, "games/bios", sizeof(Config.BiosDir)-1);
-    strncpy(Config.Mcd1, "ms0:/PSP/SAVEDATA/RECOL0001/mcd001.mcr", sizeof(Config.Mcd1)-1);
-    strncpy(Config.Mcd2, "ms0:/PSP/SAVEDATA/RECOL0001/mcd002.mcr", sizeof(Config.Mcd2)-1);
 
     SetIsoFile(found_iso);
     if (SysInit() == -1 || LoadPlugins() == -1 || OpenPlugins() == -1) {
