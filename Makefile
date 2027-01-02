@@ -1,7 +1,7 @@
 TARGET = ResidentEvilCol
 
 UI_OBJS = src/main.o src/hal_video.o src/hal_audio.o src/hal_input.o src/menu_bgm.o \
-          src/pops_launcher.o src/platform_detect.o src/trophies.o src/aspect_cfg.o src/emu_runner.o
+          src/pops_launcher.o src/platform_detect.o src/trophies.o src/aspect_cfg.o src/emu_runner.o src/psp_compat.o
 
 CORE_OBJS = src/core/r3000a.o src/core/misc.o src/core/plugins.o src/core/psxmem.o src/core/psxhw.o \
             src/core/psxcounters.o src/core/psxdma.o src/core/psxbios.o src/core/psxhle.o \

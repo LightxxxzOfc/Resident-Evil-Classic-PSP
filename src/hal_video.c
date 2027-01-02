@@ -630,3 +630,63 @@ void hal_video_blit_psx_frame(const uint16_t* vram_rgb555, int width, int height
     sceGuSync(0, 0);
     sceGuSwapBuffers();
 }
+
+
+void hal_video_blit_psx_frame_ex(const uint16_t* vram_rgb555, int width, int height, int aspect_4_3) {
+    if (!vram_rgb555 || width <= 0 || height <= 0) return;
+    if (width > 512) width = 512;
+    if (height > 512) height = 512;
+
+    for (int y = 0; y < height; y++) {
+        const uint16_t* src = vram_rgb555 + (y * width);
+        uint16_t* dst = psx_tex_buf + (y * 512);
+        for (int x = 0; x < width; x++) {
+            dst[x] = psx_color_lut[src[x]];
+        }
+    }
+    sceKernelDcacheWritebackRange(psx_tex_buf, height * 512 * sizeof(uint16_t));
+
+    float dst_w = aspect_4_3 ? 362.0f : 480.0f;
+    float dst_x0 = (480.0f - dst_w) * 0.5f;
+
+    sceGuStart(GU_DIRECT, gu_list);
+    sceGuClearColor(0xFF000000);
+    sceGuClear(GU_COLOR_BUFFER_BIT);
+    sceGuDisable(GU_BLEND);
+    sceGuEnable(GU_TEXTURE_2D);
+    sceGuTexMode(GU_PSM_5551, 0, 0, 0);
+    sceGuTexFunc(GU_TFX_DECAL, GU_TCC_RGB);
+    sceGuTexFilter(GU_LINEAR, GU_LINEAR);
+    sceGuTexImage(0, 512, 512, 512, psx_tex_buf);
+    sceGuTexFlush();
+
+    int slice_w = 64;
+    for (int x = 0; x < width; x += slice_w) {
+        int cw = (x + slice_w > width) ? (width - x) : slice_w;
+        float x0 = dst_x0 + ((float)x * dst_w / (float)width);
+        float x1 = dst_x0 + ((float)(x + cw) * dst_w / (float)width);
+
+        TexVertex* v = (TexVertex*)sceGuGetMemory(2 * sizeof(TexVertex));
+        v[0].u = x;      v[0].v = 0;      v[0].x = (short)x0; v[0].y = 0;   v[0].z = 0;
+        v[1].u = x + cw; v[1].v = height; v[1].x = (short)x1; v[1].y = 272; v[1].z = 0;
+        sceGuDrawArray(GU_SPRITES, GU_TEXTURE_16BIT | GU_VERTEX_16BIT | GU_TRANSFORM_2D, 2, 0, v);
+    }
+
+    sceGuFinish();
+    sceGuSync(0, 0);
+    sceGuSwapBuffers();
+}
+
+void hal_video_render_pause_dialog(int sel_yes) {
+    sceDisplayWaitVblankStart();
+    pspDebugScreenInit();
+    pspDebugScreenSetXY(18, 12);
+    pspDebugScreenSetTextColor(0xFFFFFFFF);
+    pspDebugScreenPrintf("VOLTAR AO MENU PRINCIPAL?");
+    pspDebugScreenSetXY(22, 14);
+    pspDebugScreenSetTextColor(sel_yes ? 0xFF0000FF : 0xFFAAAAAA);
+    pspDebugScreenPrintf(sel_yes ? "> SIM" : "  SIM");
+    pspDebugScreenSetXY(30, 14);
+    pspDebugScreenSetTextColor(!sel_yes ? 0xFF0000FF : 0xFFAAAAAA);
+    pspDebugScreenPrintf(!sel_yes ? "> NAO" : "  NAO");
+}
