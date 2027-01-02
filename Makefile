@@ -13,7 +13,7 @@ LIBDIR =
 LIBS = -lpspgu -lpsputility -lpspgum -lpspaudio -lpspctrl -lpsprtc -lpsppower -lpspvshbridge -lpspsystemctrl_user -lpspdebug -lm
 LDFLAGS =
 
-# BUILD_PRX disabled for large static BSS
+BUILD_PRX = 1
 PSP_FW_VERSION = 660
 PSP_LARGE_MEMORY = 1
 
