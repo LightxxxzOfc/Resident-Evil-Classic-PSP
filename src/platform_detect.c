@@ -1,17 +1,20 @@
 #include "platform_detect.h"
 #include <pspkernel.h>
 #include <pspiofilemgr.h>
+#include <systemctrl.h>
 #include <string.h>
 
-static int detected_mode = HW_MODE_PSP_REAL;
+static int detected_mode = HW_MODE_PPSSPP;
 
-static int check_is_ppsspp(void) {
+static int check_is_real_psp_cfw(void) {
+    /* 1. Se o dispositivo virtual emulator:/ existir, eh 100% PPSSPP */
     SceUID dfd = sceIoDopen("emulator:/");
     if (dfd >= 0) {
         sceIoDclose(dfd);
-        return 1;
+        return 0;
     }
 
+    /* 2. No PSP real com CFW (PRO / ARK-4 / ME), o modulo SystemControl esta ativo */
     SceUID mod_ids[64];
     int count = 0;
     if (sceKernelGetModuleIdList(mod_ids, sizeof(mod_ids), &count) >= 0) {
@@ -20,17 +23,13 @@ static int check_is_ppsspp(void) {
             memset(&info, 0, sizeof(info));
             info.size = sizeof(info);
             if (sceKernelQueryModuleInfo(mod_ids[i], &info) >= 0) {
-                if (strstr(info.name, "PPSSPP") != NULL || strstr(info.name, "ppsspp") != NULL) {
+                if (strstr(info.name, "SystemControl") != NULL ||
+                    strstr(info.name, "ARK") != NULL ||
+                    strstr(info.name, "PRO") != NULL) {
                     return 1;
                 }
             }
         }
-    }
-
-    SceUID fd = sceIoOpen("host0:/", PSP_O_RDONLY, 0777);
-    if (fd >= 0) {
-        sceIoClose(fd);
-        return 1;
     }
 
     return 0;
@@ -38,7 +37,7 @@ static int check_is_ppsspp(void) {
 
 int platform_detect_run(int step) {
     if (step == 1) {
-        detected_mode = check_is_ppsspp() ? HW_MODE_PPSSPP : HW_MODE_PSP_REAL;
+        detected_mode = check_is_real_psp_cfw() ? HW_MODE_PSP_REAL : HW_MODE_PPSSPP;
     }
     if (step >= 2) {
         return 1;
