@@ -23,7 +23,7 @@ OBJS = $(UI_OBJS) $(CORE_OBJS)
 
 INCDIR = src src/core src/core/port/sdl src/core/gpu/gpu_unai src/core/spu/spu_pcsxrearmed src/core/plugin_lib src/core/external_lib src/core/recompiler/mips
 
-COMMON_DEFS = -D_PSP_FW_VERSION=660 -UPSP -UPSP -DHAVE_PSP -DINLINE="static __inline__" \
+COMMON_DEFS = -Dfopen64=fopen -Dftello64=ftello -Dfseeko64=fseeko -D_PSP_FW_VERSION=660 -UPSP -UPSP -DHAVE_PSP -DINLINE="static __inline__" \
               -DXA_HACK -DGPU_UNAI -DUSE_GPULIB -DUSE_BGR15 -DSPU_PCSXREARMED \
               -D__mips__ 
 
