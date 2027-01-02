@@ -305,14 +305,14 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
         Config.HLE = 1;
     }
     Config.Xa = 1;
-    Config.Mdec = 1;
+    Config.Mdec = 0;
     Config.Cdda = 1;
     Config.PsxAuto = 1;
     Config.Cpu = CPU_DYNAREC;
-    Config.SpuUpdateFreq = SPU_UPDATE_FREQ_2;
+    Config.SpuUpdateFreq = SPU_UPDATE_FREQ_4;
     Config.ForcedXAUpdates = FORCED_XA_UPDATES_AUTO;
-    Config.FrameLimit = 1;
-    Config.FrameSkip = 1;
+    Config.FrameLimit = 0;
+    Config.FrameSkip = 2;
 
     spu_config.iHaveConfiguration = 1;
     spu_config.iDisabled = 0;
@@ -325,7 +325,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
 
     gpu_unai_config_ext.lighting = 1;
     gpu_unai_config_ext.fast_lighting = 1;
-    gpu_unai_config_ext.blending = 0;
+    gpu_unai_config_ext.blending = 1;
     gpu_unai_config_ext.dithering = 0;
     gpu_unai_config_ext.ntsc_fix = 1;
     gpu_unai_config_ext.pixel_skip = 0;
