@@ -26,7 +26,6 @@ int config_override_enabled = 0, config_override_active = 0;
 struct ps1_controller player_controller[2];
 
 static unsigned short __attribute__((aligned(64))) emu_fb[512 * 512];
-static volatile int emu_loop_active = 0;
 static char current_bios[256] = "HLE", current_iso[256] = "";
 static uint16_t pad_state_psx = 0xFFFF;
 
@@ -77,7 +76,10 @@ void pad_update(void) {
             uint16_t jp = hal_input_just_pressed();
             if (jp & (GBA_KEY_LEFT | GBA_KEY_RIGHT)) sel_yes ^= 1;
             if (jp & GBA_KEY_B) break;
-            if (jp & GBA_KEY_A) { if (sel_yes) emu_loop_active = 0; break; }
+            if (jp & GBA_KEY_A) {
+                if (sel_yes) stop = 1;
+                break;
+            }
             hal_video_render_pause_dialog(sel_yes);
             sceDisplayWaitVblankStart();
         }
@@ -137,15 +139,21 @@ int emu_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     strncpy(Config.BiosDir, "games/bios", sizeof(Config.BiosDir)-1);
 
     SetIsoFile(found_iso);
-    if (SysInit() == -1 || LoadPlugins() == -1 || OpenPlugins() == -1) {
-        SysClose(); aspect_cfg_set_locked(0); hal_audio_shutdown(); menu_bgm_init(); menu_bgm_set_game(0);
+    if (psxInit() == -1 || LoadPlugins() == -1) {
+        psxShutdown(); aspect_cfg_set_locked(0); hal_audio_shutdown(); menu_bgm_init(); menu_bgm_set_game(0);
         if (status_msg && msg_size) snprintf(status_msg, msg_size, "Erro ao iniciar PCSX4ALL");
         return -1;
     }
-    SysReset(); CheckCdrom(); LoadCdrom();
-    emu_loop_active = 1;
-    while (emu_loop_active) { psxCpu->ExecuteBlock(); }
-    ClosePlugins(); ReleasePlugins(); SysClose();
-    aspect_cfg_set_locked(0); hal_audio_shutdown(); menu_bgm_init(); menu_bgm_set_game(0);
+    psxReset();
+    CheckCdrom();
+    LoadCdrom();
+    stop = 0;
+    psxCpu->Execute();
+    ReleasePlugins();
+    psxShutdown();
+    aspect_cfg_set_locked(0);
+    hal_audio_shutdown();
+    menu_bgm_init();
+    menu_bgm_set_game(0);
     return 0;
 }
