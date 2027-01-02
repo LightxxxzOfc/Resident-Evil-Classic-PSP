@@ -27,7 +27,7 @@ COMMON_DEFS = -Dfopen64=fopen -Dftello64=ftello -Dfseeko64=fseeko -D_PSP_FW_VERS
               -DXA_HACK -DGPU_UNAI -DUSE_GPULIB -DUSE_BGR15 -DSPU_PCSXREARMED \
               -D__mips__ 
 
-CFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -std=gnu99
+CFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -std=gnu99 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion
 CXXFLAGS = -UPSP -O3 -march=allegrex -mtune=allegrex -mfp32 -mgp32 -DNDEBUG -G0 -w $(COMMON_DEFS) -fno-exceptions -fno-rtti -fpermissive
 ASFLAGS = $(CFLAGS)
 
