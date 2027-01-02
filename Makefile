@@ -1,3 +1,4 @@
+TARGET = ResidentEvilCol
 OBJS = src/main.o src/hal_video.o src/hal_audio.o src/hal_input.o src/menu_bgm.o \
        src/pops_launcher.o src/platform_detect.o src/trophies.o
 
