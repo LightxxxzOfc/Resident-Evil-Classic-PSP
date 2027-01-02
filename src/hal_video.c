@@ -550,3 +550,83 @@ void hal_video_render_detect(int progress, const char* mode_lbl, const char* eng
     sceGuSync(0, 0);
     sceGuSwapBuffers();
 }
+
+static uint16_t __attribute__((aligned(64))) psx_color_lut[65536];
+static uint16_t __attribute__((aligned(64))) psx_tex_buf[512 * 512];
+static int psx_lut_ready = 0;
+
+static inline int clamp_i(int v, int lo, int hi) {
+    return (v < lo) ? lo : ((v > hi) ? hi : v);
+}
+
+void hal_video_init_psx_lut(void) {
+    if (psx_lut_ready) return;
+    const float brightness = 0.10f;
+    const float contrast   = 1.10f;
+    const float saturation = 1.20f;
+
+    for (int i = 0; i < 65536; i++) {
+        float r = ((i >> 0)  & 0x1F) / 31.0f;
+        float g = ((i >> 5)  & 0x1F) / 31.0f;
+        float b = ((i >> 10) & 0x1F) / 31.0f;
+
+        r = (r - 0.5f) * contrast + 0.5f + brightness;
+        g = (g - 0.5f) * contrast + 0.5f + brightness;
+        b = (b - 0.5f) * contrast + 0.5f + brightness;
+
+        float lum = 0.299f * r + 0.587f * g + 0.114f * b;
+        r = lum + (r - lum) * saturation;
+        g = lum + (g - lum) * saturation;
+        b = lum + (b - lum) * saturation;
+
+        int r5 = clamp_i((int)(r * 31.0f + 0.5f), 0, 31);
+        int g5 = clamp_i((int)(g * 31.0f + 0.5f), 0, 31);
+        int b5 = clamp_i((int)(b * 31.0f + 0.5f), 0, 31);
+
+        psx_color_lut[i] = (uint16_t)(0x8000 | (b5 << 10) | (g5 << 5) | r5);
+    }
+    psx_lut_ready = 1;
+}
+
+void hal_video_blit_psx_frame(const uint16_t* vram_rgb555, int width, int height) {
+    if (!vram_rgb555 || width <= 0 || height <= 0) return;
+    if (!psx_lut_ready) hal_video_init_psx_lut();
+    if (width > 512) width = 512;
+    if (height > 512) height = 512;
+
+    for (int y = 0; y < height; y++) {
+        const uint16_t* src = vram_rgb555 + (y * width);
+        uint16_t* dst = psx_tex_buf + (y * 512);
+        for (int x = 0; x < width; x++) {
+            dst[x] = psx_color_lut[src[x]];
+        }
+    }
+    sceKernelDcacheWritebackRange(psx_tex_buf, height * 512 * sizeof(uint16_t));
+
+    sceGuStart(GU_DIRECT, gu_list);
+    sceGuClearColor(0xFF000000);
+    sceGuClear(GU_COLOR_BUFFER_BIT);
+    sceGuDisable(GU_BLEND);
+    sceGuEnable(GU_TEXTURE_2D);
+    sceGuTexMode(GU_PSM_5551, 0, 0, 0);
+    sceGuTexFunc(GU_TFX_DECAL, GU_TCC_RGB);
+    sceGuTexFilter(GU_LINEAR, GU_LINEAR);
+    sceGuTexImage(0, 512, 512, 512, psx_tex_buf);
+    sceGuTexFlush();
+
+    int slice_w = 64;
+    for (int x = 0; x < width; x += slice_w) {
+        int cw = (x + slice_w > width) ? (width - x) : slice_w;
+        float x0 = (float)x * 480.0f / (float)width;
+        float x1 = (float)(x + cw) * 480.0f / (float)width;
+
+        TexVertex* v = (TexVertex*)sceGuGetMemory(2 * sizeof(TexVertex));
+        v[0].u = x;      v[0].v = 0;      v[0].x = (short)x0; v[0].y = 0;   v[0].z = 0;
+        v[1].u = x + cw; v[1].v = height; v[1].x = (short)x1; v[1].y = 272; v[1].z = 0;
+        sceGuDrawArray(GU_SPRITES, GU_TEXTURE_16BIT | GU_VERTEX_16BIT | GU_TRANSFORM_2D, 2, 0, v);
+    }
+
+    sceGuFinish();
+    sceGuSync(0, 0);
+    sceGuSwapBuffers();
+}

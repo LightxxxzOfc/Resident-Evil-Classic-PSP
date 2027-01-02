@@ -14,4 +14,7 @@ void hal_video_render_trophies(int game, int selected);
 void hal_video_render_credits(void);
 void hal_video_render_detect(int progress, const char* mode_lbl, const char* eng_lbl);
 
+void hal_video_init_psx_lut(void);
+void hal_video_blit_psx_frame(const uint16_t* vram_rgb555, int width, int height);
+
 #endif
