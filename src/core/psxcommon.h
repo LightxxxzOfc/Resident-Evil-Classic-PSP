@@ -1,3 +1,4 @@
+#undef PSP
 /***************************************************************************
  *   Copyright (C) 2007 Ryan Schultz, PCSX-df Team, PCSX team              *
  *   schultz.ryan@gmail.com, http://rschultz.ath.cx/code.php               *
