@@ -2,14 +2,14 @@
 #include <pspdisplay.h>
 #include <stdio.h>
 #include <string.h>
-extern "C" {
+// C++ linkage
 #include "emu_runner.h"
 #include "hal_video.h"
 #include "hal_audio.h"
 #include "hal_input.h"
 #include "menu_bgm.h"
 #include "aspect_cfg.h"
-}
+// end
 #include "core/port/sdl/port.h"
 #include "core/r3000a.h"
 #include "core/plugins.h"
@@ -40,7 +40,7 @@ static int file_exists_psp(const char* path) {
     return 0;
 }
 
-extern "C" {
+// C++ linkage
 int path_file_exists(const char *path) { return file_exists_psp(path); }
 void set_cdrom_name(const char *f) { if (f) strncpy(current_iso, f, sizeof(current_iso)-1); }
 void config_get_override_filename(const char *d, char *f) { (void)d; if (f) f[0] = 0; }
