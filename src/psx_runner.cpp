@@ -3,6 +3,7 @@ extern "C" {
 #include "hal_video.h"
 #include "hal_input.h"
 #include "menu_bgm.h"
+#include "hal_audio.h"
 #include "trophies.h"
 }
 #include <pspkernel.h>
@@ -130,8 +131,12 @@ void video_flip(void) {
     if (++flip_count <= 10) psx_log("video_flip #%d (%dx%d)\n", flip_count, SCREEN_WIDTH, SCREEN_HEIGHT);
     psx_check_ram_trophies();
 
-    int src_w = (SCREEN_WIDTH > 0 && SCREEN_WIDTH <= 640) ? SCREEN_WIDTH : 320;
-    int src_h = (SCREEN_HEIGHT > 0 && SCREEN_HEIGHT <= 480) ? SCREEN_HEIGHT : 240;
+    int gw = gpu_unai.DisplayArea[2];
+    int gh = gpu_unai.DisplayArea[3];
+    int src_w = (gw > 0 && gw <= 640) ? gw : ((SCREEN_WIDTH > 0 && SCREEN_WIDTH <= 640) ? SCREEN_WIDTH : 320);
+    int src_h = (gh > 0 && gh <= 480) ? gh : ((SCREEN_HEIGHT > 0 && SCREEN_HEIGHT <= 480) ? SCREEN_HEIGHT : 240);
+    SCREEN_WIDTH = src_w;
+    SCREEN_HEIGHT = src_h;
 
     int x_step = (src_w > 512) ? 2 : 1;
     int y_step = (src_h > 256) ? 2 : 1;
@@ -279,7 +284,8 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     }
 
     cur_psx_game = game_slot;
-    menu_bgm_stop();
+    menu_bgm_shutdown();
+    hal_audio_shutdown();
     hal_video_shutdown();
 
     scePowerSetClockFrequency(333, 333, 166);
@@ -308,7 +314,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     Config.Mdec = 0;
     Config.Cdda = 1;
     Config.PsxAuto = 1;
-    Config.Cpu = CPU_DYNAREC;
+    Config.Cpu = CPU_INTERPRETER;
     Config.SpuUpdateFreq = SPU_UPDATE_FREQ_4;
     Config.ForcedXAUpdates = FORCED_XA_UPDATES_AUTO;
     Config.FrameLimit = 0;
@@ -361,6 +367,8 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     }
 
     hal_video_init();
+    hal_audio_init();
+    menu_bgm_init();
     menu_bgm_set_game(0);
     return 0;
 }
