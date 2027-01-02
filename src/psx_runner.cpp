@@ -115,7 +115,7 @@ void update_window_size(int w, int h, bool ntsc_fix) {
     SCREEN_WIDTH = (w > 0 && w <= 640) ? w : 320;
     SCREEN_HEIGHT = (h > 0 && h <= 480) ? h : 240;
     SCREEN = psx_raw_fb;
-    gpu_unai_config_ext.pixel_skip = (SCREEN_WIDTH >= 512) ? 1 : 0;
+    gpu_unai_config_ext.pixel_skip = 1;
 }
 
 void video_clear(void) {
@@ -310,7 +310,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     Config.Mdec = 0;
     Config.Cdda = 1;
     Config.PsxAuto = 1;
-    Config.Cpu = CPU_INTERPRETER;
+    Config.Cpu = CPU_DYNAREC;
     Config.SpuUpdateFreq = SPU_UPDATE_FREQ_4;
     Config.ForcedXAUpdates = FORCED_XA_UPDATES_AUTO;
     Config.FrameLimit = 0;
@@ -330,7 +330,7 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     gpu_unai_config_ext.blending = 1;
     gpu_unai_config_ext.dithering = 0;
     gpu_unai_config_ext.ntsc_fix = 1;
-    gpu_unai_config_ext.pixel_skip = 0;
+    gpu_unai_config_ext.pixel_skip = 1;
 
     sceIoRemove("psx_log.txt");
     psx_log("ISO: %s\n", iso_path);
