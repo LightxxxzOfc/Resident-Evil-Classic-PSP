@@ -115,7 +115,7 @@ void update_window_size(int w, int h, bool ntsc_fix) {
     SCREEN_WIDTH = (w > 0 && w <= 640) ? w : 320;
     SCREEN_HEIGHT = (h > 0 && h <= 480) ? h : 240;
     SCREEN = psx_raw_fb;
-    gpu_unai_config_ext.pixel_skip = 1;
+    gpu_unai_config_ext.pixel_skip = 0;
 }
 
 void video_clear(void) {
@@ -160,7 +160,13 @@ void video_flip(void) {
         }
     }
 
-    sceKernelDcacheWritebackRange(psx_tex_buf, 512 * dst_h * sizeof(uint16_t));
+    if (dst_w < 512) {
+        for (int y = 0; y < dst_h; y++) psx_tex_buf[y * 512 + dst_w] = psx_tex_buf[y * 512 + dst_w - 1];
+    }
+    if (dst_h < 256) {
+        memcpy(psx_tex_buf + dst_h * 512, psx_tex_buf + (dst_h - 1) * 512, (dst_w + 1) * sizeof(uint16_t));
+    }
+    sceKernelDcacheWritebackRange(psx_tex_buf, 512 * (dst_h + 1) * sizeof(uint16_t));
 
     sceGuStart(GU_DIRECT, psx_gu_list);
     sceGuTexMode(GU_PSM_5551, 0, 0, 0);
@@ -328,9 +334,9 @@ extern "C" int psx_runner_start(int game_slot, char* status_msg, size_t msg_size
     gpu_unai_config_ext.lighting = 1;
     gpu_unai_config_ext.fast_lighting = 1;
     gpu_unai_config_ext.blending = 1;
-    gpu_unai_config_ext.dithering = 0;
+    gpu_unai_config_ext.dithering = 1;
     gpu_unai_config_ext.ntsc_fix = 1;
-    gpu_unai_config_ext.pixel_skip = 1;
+    gpu_unai_config_ext.pixel_skip = 0;
 
     sceIoRemove("psx_log.txt");
     psx_log("ISO: %s\n", iso_path);

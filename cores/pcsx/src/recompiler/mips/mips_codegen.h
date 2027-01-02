@@ -345,11 +345,13 @@ do { \
 
 #define JAL(addr)                                                              \
 do {                                                                           \
-    /* Function call overwrites values in 'unsaved' regs */                    \
-	lsu_tmp_cache_valid = false;                                               \
+    lsu_tmp_cache_valid = false;                                               \
     host_v0_reg_is_const = false;                                              \
     host_ra_reg_has_block_retaddr = false;                                     \
-    write32(0x0c000000 | (((u32)(addr) & 0x0fffffff) >> 2));                   \
+    u32 _jal_target = (u32)(addr);                                             \
+    LUI(25, _jal_target >> 16);                                                \
+    ORI(25, 25, _jal_target & 0xffff);                                         \
+    write32(0x0000f809 | (25 << 21));                                          \
 } while (0)
 
 #define JR(rs) \
