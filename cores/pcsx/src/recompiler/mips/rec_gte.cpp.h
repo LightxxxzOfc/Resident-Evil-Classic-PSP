@@ -28,6 +28,7 @@
 extern void gte##f(); \
 void rec##f() \
 { \
+	regClearJump(); \
 	JAL(gte##f); \
 	NOP(); /* <BD slot> */ \
 }
@@ -40,6 +41,7 @@ void rec##f() \
 extern void gte##f(u32 gteop); \
 void rec##f() \
 { \
+	regClearJump(); \
 	JAL(gte##f); \
 	LI16(MIPSREG_A0, (u16)(psxRegs.code >> 10)); /* <BD slot> */ \
 }

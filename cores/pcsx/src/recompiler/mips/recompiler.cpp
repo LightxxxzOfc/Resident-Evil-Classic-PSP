@@ -52,13 +52,13 @@
 #endif
 
 /* Use inlined-asm version of block dispatcher: */
-#define ASM_EXECUTE_LOOP
+//#define ASM_EXECUTE_LOOP
 
 /* Scan for and skip useless code in PS1 executable: */
 #define USE_CODE_DISCARD
 
 /* If HLE emulated BIOS is not in use, blocks return to dispatch loop directly */
-#define USE_DIRECT_BLOCK_RETURN_JUMPS
+//#define USE_DIRECT_BLOCK_RETURN_JUMPS
 
 /* If a block jumps backwards to the top of itself, use fast dispatch path.
  *  Every block's recompiled start address is saved before entry. To
@@ -69,7 +69,7 @@
  * NOTE: Option only has effect if USE_DIRECT_BLOCK_RETURN_JUMPS is enabled,
  *  which itself only has effect when HLE emulated BIOS is not in use.
  */
-#define USE_DIRECT_FASTPATH_BLOCK_RETURN_JUMPS
+//#define USE_DIRECT_FASTPATH_BLOCK_RETURN_JUMPS
 
 /* Const propagation is applied to addresses */
 #define USE_CONST_ADDRESSES
