@@ -1,8 +1,7 @@
 #include "pops_launcher.h"
-#include "platform_detect.h"
-#include "psx_runner.h"
 #include "menu_bgm.h"
 #include "hal_video.h"
+#include "hal_audio.h"
 #include <pspkernel.h>
 #include <pspsdk.h>
 #include <stdio.h>
@@ -34,12 +33,6 @@ static const char* REL_PATHS[4] = {
 int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     if (game_slot < 0 || game_slot > 3) return -1;
 
-    /* Ambiente PPSSPP: roda PCSX4ALL + gpu_unai sem carregar POPS */
-    if (platform_get_mode() == HW_MODE_PPSSPP) {
-        return psx_runner_start(game_slot, status_msg, msg_size);
-    }
-
-    /* Ambiente PSP Fisico: roda Sony POPS oficial sem alocar PCSX4ALL */
     char cwd[192] = {0};
     if (!getcwd(cwd, sizeof(cwd))) strcpy(cwd, "ms0:/PSP/GAME/ResidentEvilCollection");
 
@@ -62,7 +55,8 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
         return -1;
     }
 
-    menu_bgm_stop();
+    menu_bgm_shutdown();
+    hal_audio_shutdown();
     hal_video_shutdown();
 
     struct SceKernelLoadExecVSHParam param;
@@ -77,6 +71,9 @@ int pops_launch_game(int game_slot, char* status_msg, size_t msg_size) {
     if (ret < 0) ret = vshKernelLoadExecVSHMs2(full_path, &param);
 
     hal_video_init();
+    hal_audio_init();
+    menu_bgm_init();
+    menu_bgm_set_game(0);
     if (status_msg && msg_size > 0) snprintf(status_msg, msg_size, "Erro POPS: 0x%08X", (unsigned int)ret);
     return ret;
 }
