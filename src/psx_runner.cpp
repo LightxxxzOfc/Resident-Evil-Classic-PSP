@@ -131,12 +131,8 @@ void video_flip(void) {
     if (++flip_count <= 10) psx_log("video_flip #%d (%dx%d)\n", flip_count, SCREEN_WIDTH, SCREEN_HEIGHT);
     psx_check_ram_trophies();
 
-    int gw = gpu_unai.DisplayArea[2];
-    int gh = gpu_unai.DisplayArea[3];
-    int src_w = (gw > 0 && gw <= 640) ? gw : ((SCREEN_WIDTH > 0 && SCREEN_WIDTH <= 640) ? SCREEN_WIDTH : 320);
-    int src_h = (gh > 0 && gh <= 480) ? gh : ((SCREEN_HEIGHT > 0 && SCREEN_HEIGHT <= 480) ? SCREEN_HEIGHT : 240);
-    SCREEN_WIDTH = src_w;
-    SCREEN_HEIGHT = src_h;
+    int src_w = (SCREEN_WIDTH > 0 && SCREEN_WIDTH <= 640) ? SCREEN_WIDTH : 320;
+    int src_h = (SCREEN_HEIGHT > 0 && SCREEN_HEIGHT <= 480) ? SCREEN_HEIGHT : 240;
 
     int x_step = (src_w > 512) ? 2 : 1;
     int y_step = (src_h > 256) ? 2 : 1;
